@@ -1877,14 +1877,14 @@ What app would you like to build today?</code></pre>
                 <div class="details-body">
                     <ol>
                         <li>Go to <strong><a href="https://gemini.google.com" target="_blank">gemini.google.com</a></strong> (or try <a href="https://gemini.google.com/canvas" target="_blank">gemini.google.com/canvas</a>)</li>
-                        <li>Sign in with your <strong>personal</strong> Google account (or your school/HIDOE account if Gemini + Google Sites/Classroom are enabled)</li>
-                        <li>In the prompt box, click <strong><code>+</code> (Upload and tools) → More tools → Canvas</strong>. You'll see a <strong>Canvas</strong> chip appear in the message box.</li>
+                        <li>Sign in with your <strong>personal</strong> Google account (or your school/HIDOE account if Gemini is enabled). Leave the model on the default (<strong>Flash</strong>); you can try Thinking or Pro later.</li>
+                        <li>Click <strong><code>+</code></strong> at the left of the prompt box, then choose <strong>Canvas</strong> (under <em>More tools</em> if you don't see it right away). The <strong>Canvas</strong> pill stays lit so Gemini builds an editable, previewable app instead of just chatting.</li>
                     </ol>
                     <blockquote class="tip"><strong>Already logged into your school account?</strong> Open an incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with your personal Gmail there.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-01-open.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-01-open.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-01-open.webp</span>
-                        <figcaption>Gemini prompt bar showing <strong>+ (Upload and tools) → More tools → Canvas</strong> selected.</figcaption>
+                        <figcaption>Gemini prompt bar showing <strong>+ → Canvas</strong> selected.</figcaption>
                     </figure>
                 </div>
             </details>
@@ -1892,7 +1892,7 @@ What app would you like to build today?</code></pre>
             <details class="canvas-step">
                 <summary><span class="step-num">2</span> Paste the super prompt + describe your app</summary>
                 <div class="details-body">
-                    <p>Paste the super prompt you copied (<a href="#the-super-prompt">from above</a>), press Enter twice, and type your app idea below it in the same message. Example:</p>
+                    <p>Paste the super prompt you copied (<a href="#the-super-prompt">from above</a>), press Enter twice, and type your app idea below it in the same message (voice-to-text works great here too). Example:</p>
                     <pre><code>[the super prompt you already copied]
 
 Build me a conference contact tracker. Simple text inputs for name, note, and follow-up action. Add a timestamp automatically. Let me copy everything to clipboard at the end.</code></pre>
@@ -1916,7 +1916,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                         <li><strong>Select &amp; ask</strong>: click a part of the app and describe what you want changed in plain English</li>
                         <li><strong>Undo / Redo</strong>: step back to a previous version anytime from the top bar</li>
                     </ul>
-                    <blockquote class="warning"><strong>Heads up about saving in Canvas preview:</strong> Gemini's preview window can look like it saved your data, then lose it when you reload. That's a quirk of the preview sandbox, not necessarily a bug in your app. Test saving after you export or open the file in a real browser tab.</blockquote>
+                    <blockquote class="warning"><strong>Heads up about saving in Canvas preview:</strong> Gemini's preview window can look like it saved your data, then lose it when you reload. That's a quirk of the preview sandbox, not necessarily a bug in your app. Test saving after you download the file and open it in Chrome or Safari on a laptop.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-03-preview.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-03-preview.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-03-preview.webp</span>
@@ -1942,21 +1942,27 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             </details>
 
             <details class="canvas-step">
-                <summary><span class="step-num">5</span> Export, share, or copy your code</summary>
+                <summary><span class="step-num">5</span> Download, export, or copy your app</summary>
                 <div class="details-body">
-                    <p>When you're happy with your app, pick how you want to take it out of Canvas:</p>
+                    <p>When you're happy with your app, get it out of Canvas (easiest on a laptop):</p>
                     <ul>
-                        <li><strong>Fastest to publish online:</strong> Click <strong>Export → Google Sites</strong> right from the Canvas toolbar. It opens a ready-to-publish Google Site draft with your app already embedded.</li>
-                        <li><strong>Sharing with a class (School / HIDOE):</strong> Click <strong>Share → Share to Classroom</strong> to attach your app straight to a Google Classroom post or assignment (if enabled by your school).</li>
-                        <li><strong>Get the raw HTML file (for GitHub Pages, offline use, or editing):</strong>
+                        <li><strong>Download the <code>.html</code> file (recommended):</strong> In the Canvas panel header, next to the <strong>Code / Preview</strong> toggle, open <strong>Export ▾</strong> and choose <strong>Download code</strong>. Double-click the downloaded file to open it in Chrome or Safari — saving works reliably there.</li>
+                        <li><strong>Publish straight to Google Sites:</strong> In that same <strong>Export ▾</strong> menu, click <strong>Google Sites</strong> (where available) to open a ready-to-publish Google Site draft with your app already embedded.</li>
+                        <li><strong>Share with a class (School / HIDOE):</strong> Click <strong>Share → Share to Classroom</strong> if enabled by your school.</li>
+                        <li><strong>No Export menu? Copy the code, not the chat:</strong>
                             <ol>
-                                <li>Click the <strong>Code</strong> tab in the Canvas panel</li>
-                                <li>Click inside the code text itself, select all (<kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Cmd</kbd>+<kbd>A</kbd>), and copy (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Cmd</kbd>+<kbd>C</kbd>)</li>
-                                <li>Test right away in <a href="https://lpcode808.github.io/HTML-previewer" target="_blank">HTML Playground</a> or edit and save in <a href="https://vscode.dev" target="_blank">vscode.dev</a> with no install</li>
+                                <li>Switch to Canvas's <strong>Code</strong> view</li>
+                                <li>Click directly on the code text (not blank space), press <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Cmd</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Cmd</kbd>+<kbd>C</kbd></li>
+                                <li>Paste it into <a href="https://lpcode808.github.io/HTML-previewer/" target="_blank">HTML Playground</a> to test right away, or into <a href="https://vscode.dev" target="_blank">vscode.dev</a> to edit and save. (On a laptop, click <strong>Allow</strong> if Chrome asks for clipboard access; on iPhone, tap <strong>Paste</strong>, then tap the small Paste bubble iOS shows.)</li>
                             </ol>
                         </li>
                     </ul>
-                    <blockquote class="warning"><strong>Common trap:</strong> The <strong>Copy</strong> button under Gemini's chat message copies the <em>chat reply</em>, not your app. Always open the <strong>Code</strong> tab first before copying. Also skip Gemini's public <code>g.co/gemini/share</code> links for finished apps (anyone with the link can edit data, and saving is spotty on iPhone); use Google Sites or GitHub Pages instead.</blockquote>
+                    <blockquote class="warning"><strong>Common traps:</strong>
+                        <ul style="margin: 0.4rem 0 0 1.2rem;">
+                            <li>The <strong>Copy</strong> button under Gemini's chat reply copies the <em>chat text</em>, not your app. Always use <strong>Export ▾ → Download code</strong> or copy from the <strong>Code</strong> tab.</li>
+                            <li><strong>Share links</strong> often won't work on locked-down school accounts, and saved entries don't survive closing and reopening on iPhone. Treat share links as show-and-tell demos, not your save path. (Visitors may also see a warning: <em>"This app was created by another person, it may be unsafe."</em> Clicking <strong>Continue</strong> is expected.)</li>
+                        </ul>
+                    </blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-05-code-copy.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-05-code-copy.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-05-code-copy.webp</span>
@@ -1965,7 +1971,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                     <!-- TODO: screenshot assets/screenshots/canvas-06-export-menu.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-06-export-menu.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-06-export-menu.webp</span>
-                        <figcaption>Canvas <strong>Export</strong> menu highlighting one-click <strong>Google Sites</strong> export.</figcaption>
+                        <figcaption>Canvas <strong>Export ▾</strong> menu next to the Code / Preview toggle highlighting <strong>Download code</strong> and <strong>Google Sites</strong>.</figcaption>
                     </figure>
                 </div>
             </details>
@@ -1974,17 +1980,17 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
         <!-- AI STUDIO STEPS -->
         <div class="tab-content" id="studio-steps">
             <details class="studio-step" open>
-                <summary><span class="step-num">1</span> Open AI Studio Build Mode</summary>
+                <summary><span class="step-num">1</span> Open Google AI Studio</summary>
                 <div class="details-body">
                     <ol>
-                        <li>Go to <strong><a href="https://aistudio.google.com/build" target="_blank">aistudio.google.com/build</a></strong> (or go to <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> and click <strong>Build</strong> in the sidebar)</li>
+                        <li>Go to <strong><a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></strong>. <strong>Playground</strong> (Chat) is plenty for simple single-file apps; click <strong>Build</strong> (<a href="https://aistudio.google.com/build" target="_blank">aistudio.google.com/build</a>) for bolder multi-file ideas.</li>
                         <li>Sign in with your <strong>personal</strong> Google account. Already logged into a school account? Open an <strong>incognito window</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac).</li>
                         <li>Leave the default free <strong>Gemini Flash</strong> model selected. No settings changes needed.</li>
                     </ol>
                     <!-- TODO: screenshot assets/screenshots/aistudio-01-home.webp -->
                     <figure class="guide-shot placeholder" data-shot="aistudio-01-home.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/aistudio-01-home.webp</span>
-                        <figcaption>Google AI Studio landing screen highlighting the <strong>Build</strong> tab and default free Flash model.</figcaption>
+                        <figcaption>Google AI Studio landing screen highlighting <strong>Playground</strong>, <strong>Build</strong>, and the default free Flash model.</figcaption>
                     </figure>
                 </div>
             </details>
@@ -1992,13 +1998,13 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             <details class="studio-step">
                 <summary><span class="step-num">2</span> Describe your app and generate</summary>
                 <div class="details-body">
-                    <p>In Build mode, describe your app clearly in the prompt box (you can also paste our <a href="#the-super-prompt">super prompt</a> first if you want a single self-contained HTML file):</p>
+                    <p>Paste our <a href="#the-super-prompt">super prompt</a> and describe your app clearly in the prompt box:</p>
                     <pre><code>Build me a conference contact tracker. Simple text inputs for name, note, and follow-up action. Add a timestamp automatically, save entries in the browser, and let me copy everything to clipboard. Start with 2 sample contacts.</code></pre>
-                    <p>Click <strong>Send</strong> and wait 30–90 seconds while AI Studio builds your app and opens a live preview.</p>
+                    <p>Click <strong>Run / Send</strong> and wait 30–90 seconds while AI Studio builds your app. You can click <strong>"Thoughts"</strong> to watch the model reason through the plan before it writes code.</p>
                     <!-- TODO: screenshot assets/screenshots/aistudio-02-build-prompt.webp -->
                     <figure class="guide-shot placeholder" data-shot="aistudio-02-build-prompt.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/aistudio-02-build-prompt.webp</span>
-                        <figcaption>AI Studio Build prompt box with the Contact Tracker description ready to send.</figcaption>
+                        <figcaption>AI Studio prompt box with the Contact Tracker description ready to send.</figcaption>
                     </figure>
                 </div>
             </details>
@@ -2010,7 +2016,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                         <li>Test every button and input right in the <strong>Preview</strong> pane</li>
                         <li>Switch to the <strong>Code</strong> tab anytime to inspect the files AI Studio wrote</li>
                         <li>Ask for improvements in the chat panel, <strong>one small change at a time</strong></li>
-                        <li>If an edit breaks something, open <strong>Settings → Versions</strong> to roll back to an earlier snapshot</li>
+                        <li>If an edit breaks something in Build mode, open <strong>Settings → Versions</strong> to roll back to an earlier snapshot</li>
                     </ol>
                     <!-- TODO: screenshot assets/screenshots/aistudio-03-build-preview.webp -->
                     <figure class="guide-shot placeholder" data-shot="aistudio-03-build-preview.webp">
@@ -2021,27 +2027,27 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             </details>
 
             <details class="studio-step">
-                <summary><span class="step-num">4</span> Export or sync your code</summary>
+                <summary><span class="step-num">4</span> Download, export, or sync your code</summary>
                 <div class="details-body">
-                    <p>Don't leave your work trapped in a browser tab. Download or sync your code before closing:</p>
+                    <p>Don't leave your work trapped in a browser tab. Save or sync your code before closing:</p>
                     <ul>
-                        <li><strong>Push straight to GitHub:</strong> Open <strong>Settings → GitHub</strong> to create a new GitHub project (repo) or link an existing one, then sync your app in one click.</li>
-                        <li><strong>Download a copy:</strong> Use the <strong>Download ZIP</strong> option in the toolbar/settings to save the whole project to your computer.</li>
-                        <li><strong>Need one single <code>index.html</code> file?</strong> Ask Build mode (or use Chat mode below) to output a single self-contained HTML file, then copy from the Code tab.</li>
+                        <li><strong>Single-file app (Playground / Chat):</strong> Use the <strong>Preview</strong>, <strong>Download</strong>, or <strong>Copy</strong> buttons right on the finished HTML block.</li>
+                        <li><strong>Download a Build project:</strong> Use <strong>Download ZIP</strong> in the toolbar/settings to save the whole project to your computer.</li>
+                        <li><strong>Push straight to GitHub (Build mode):</strong> Open <strong>Settings → GitHub</strong> to create a new GitHub project (repo) or link an existing one, then sync your app in one click.</li>
                     </ul>
                     <!-- TODO: screenshot assets/screenshots/aistudio-04-export.webp -->
                     <figure class="guide-shot placeholder" data-shot="aistudio-04-export.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/aistudio-04-export.webp</span>
-                        <figcaption>AI Studio Build export &amp; GitHub sync controls.</figcaption>
+                        <figcaption>AI Studio export, download, and GitHub sync controls.</figcaption>
                     </figure>
                 </div>
             </details>
 
             <details class="studio-step">
-                <summary><span class="step-num">5</span> Alternative: Single-file HTML in AI Studio Chat + local save</summary>
+                <summary><span class="step-num">5</span> Save a copied HTML file locally (no Build mode needed)</summary>
                 <div class="details-body">
-                    <p>Want one offline <code>index.html</code> file you can double-click anywhere (no ZIP, no build step)? Use AI Studio <strong>Chat</strong> mode with our <a href="#the-super-prompt">super prompt</a>, then copy the generated <code>&lt;!DOCTYPE html&gt;</code> block:</p>
-                    <blockquote class="tip"><strong>Fastest way to test without saving a file:</strong> Paste your HTML straight into <a href="https://lpcode808.github.io/HTML-previewer" target="_blank">HTML Playground</a> to preview it in your browser, or edit and save it in <a href="https://vscode.dev" target="_blank">vscode.dev</a> with zero installs.</blockquote>
+                    <p>If you copied a single <code>&lt;!DOCTYPE html&gt;</code> file and want to save it on your laptop to double-click offline:</p>
+                    <blockquote class="tip"><strong>Fastest way to test without saving a file:</strong> Paste your HTML straight into <a href="https://lpcode808.github.io/HTML-previewer/" target="_blank">HTML Playground</a> to preview it in your browser, or edit and save it in <a href="https://vscode.dev" target="_blank">vscode.dev</a> with zero installs.</blockquote>
                     <p>To save <code>index.html</code> to your Desktop:</p>
 
                     <details>
@@ -2462,7 +2468,7 @@ My question / what I want to change:
                     <figcaption>Google Sites manual embed (<strong>Insert → Embed → Embed code</strong> or <strong>Full page embed</strong>).</figcaption>
                 </figure>
 
-                <p>Your URL: <code>https://sites.google.com/view/YOUR-SITE-NAME</code></p>
+                <p>Your URL: <code>https://sites.google.com/view/YOUR-SITE-NAME</code> (Tip: one Google Site can hold lots of embedded apps and lessons — just add more pages.)</p>
                 <blockquote class="warning"><strong>Test on a phone before you share:</strong> An embedded app can behave differently from the standalone file, and saving data between visits (<code>localStorage</code>) may not stick inside Google Sites. If saving seems broken after embedding, use GitHub Pages below instead.</blockquote>
                 <!-- TODO: screenshot assets/screenshots/deploy-03-sites-published.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-03-sites-published.webp">
@@ -2651,8 +2657,8 @@ PHASE 1: PICK AN IDEA (2 min)
 - Example ideas: tip calculator, habit tracker, pomodoro timer, random name picker, contact tracker
 
 PHASE 2: GENERATE THE APP
-- Tell them to open gemini.google.com (+ → More tools → Canvas) OR aistudio.google.com/build (their choice)
-- If they're unsure which: Canvas = easiest (live preview + 1-click Export to Google Sites), AI Studio Build = generous free tier + ZIP/GitHub export
+- Tell them to open gemini.google.com (+ at left of prompt box → Canvas) OR aistudio.google.com (Playground for simple single-file apps, Build for bolder ideas)
+- If they're unsure which: Canvas = easiest (live preview, Export ▾ → Download code, and 1-click Google Sites export), AI Studio = generous free tier + ZIP/GitHub export
 - Give them this super prompt to paste first:
 
 ---
@@ -2717,7 +2723,7 @@ PHASE 5: DEPLOY
 IMPORTANT NOTES:
 - A personal Google account avoids the most restrictions; never put real student names or private info in prompts
 - Gemini Flash (the default free model) is plenty — no need to upgrade
-- Always copy code from the Code tab (not the chat reply Copy button)
+- To save from Gemini Canvas, use Export ▾ → Download code (next to Code / Preview); if copying manually, always copy from the Code tab (not the chat reply Copy button)
 - If they get an error, copy the red error from browser DevTools (F12 > Console) and paste it back to Gemini
 - If code gets cut off, say "Continue from where you left off"
 
