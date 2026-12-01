@@ -292,7 +292,8 @@
 
         .badge-row {
             display: flex;
-            gap: 10px;
+            align-items: center;
+            gap: 8px 14px;
             justify-content: center;
             flex-wrap: wrap;
         }
@@ -301,17 +302,25 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 14px;
-            border-radius: 999px;
             font-family: var(--font-display);
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 500;
-            border: 1px solid var(--border);
-            background: var(--bg-card);
-            color: var(--text-secondary);
+            color: var(--text-muted);
         }
 
-        .badge svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .badge + .badge::before {
+            content: '·';
+            margin-right: 8px;
+            color: var(--border);
+            font-weight: 700;
+        }
+
+        .badge svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            opacity: 0.8;
+        }
 
         /* ===== PATH CARDS ===== */
         .path-grid {
@@ -1364,8 +1373,32 @@
             box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.28);
         }
 
-        html:not([data-theme]) .badge {
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        .footer-map-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--accent-blue);
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .footer-map-btn:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-1px);
+            text-decoration: none;
+        }
+
+        .footer-map-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 400;
         }
 
         html:not([data-theme]) .theme-switcher {
@@ -1431,11 +1464,6 @@
             border-color: #c2b29a;
             box-shadow: 0 6px 18px rgba(28, 25, 23, 0.09);
             transform: translateY(-2px);
-        }
-
-        html[data-theme="paper"] .badge {
-            background: #fffcf6;
-            box-shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
         }
 
         html[data-theme="paper"] .theme-switcher {
@@ -1570,7 +1598,6 @@
         }
 
         html[data-theme="arcade"] .badge {
-            border-radius: 6px;
             font-size: 0.72rem;
             text-transform: uppercase;
         }
@@ -1667,20 +1694,20 @@
                 </button>
             </div>
             <h1>Build Your First App with Gemini</h1>
-            <p class="subtitle">A hands-on guide for middle &amp; high school students, teachers, and Hawaii DOE educators. No coding experience needed — just a Google account and an idea.</p>
+            <p class="subtitle">A hands-on guide for middle &amp; high school students, teachers, and Hawaii DOE educators. All you need is a Google account and an idea.</p>
             <p class="hero-mantra">Make first, code later. You are the project manager — the AI is your developer.</p>
-            <div class="badge-row">
+            <div class="badge-row" aria-label="Workshop facts">
                 <span class="badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                     30 min to first app
                 </span>
                 <span class="badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
-                    Free — $0
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg>
+                    Free ($0)
                 </span>
                 <span class="badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    No code knowledge
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    No coding experience
                 </span>
             </div>
             <p class="hero-map-wrap">
@@ -1697,7 +1724,7 @@
                         <span class="film-play-icon" aria-hidden="true">&#9654;</span>
                         <span class="film-summary-text">
                             <span class="film-title">Part 0: Why make things</span>
-                            <span class="film-sub">For educators deciding whether to come — why knowing what to make and testing it is the real job</span>
+                            <span class="film-sub">For educators deciding whether to come. Knowing what to build and testing it is the real job.</span>
                         </span>
                         <span class="film-meta">60 s · video</span>
                     </summary>
@@ -1706,7 +1733,7 @@
                             <video controls playsinline preload="none" src="assets/video/code-aithon-why-60s.mp4"></video>
                         </div>
                         <div class="film-actions">
-                            <p class="film-caption">Writing code used to be the bottleneck. Now the middle is cheap — deciding what to build and testing whether it actually works are moves teachers already teach.</p>
+                            <p class="film-caption">Writing code used to be the hard part. Now the middle is cheap, so deciding what to build and checking whether it works are moves teachers already teach.</p>
                             <div class="film-links">
                                 <a class="film-link-btn primary" href="prequel-animation.html">Open interactive player &#8599;</a>
                                 <a class="film-link-btn" href="assets/video/code-aithon-why-60s.mp4" download>Download MP4</a>
@@ -1720,7 +1747,7 @@
                         <span class="film-play-icon" aria-hidden="true">&#9654;</span>
                         <span class="film-summary-text">
                             <span class="film-title">Part 1: How it works</span>
-                            <span class="film-sub">For participants ready to build — frame an idea, generate in Gemini Canvas, test &amp; steer, ship</span>
+                            <span class="film-sub">For participants ready to build: frame an idea, generate in Gemini Canvas, test, and share.</span>
                         </span>
                         <span class="film-meta">60 s · video</span>
                     </summary>
@@ -1729,7 +1756,7 @@
                             <video controls playsinline preload="none" src="assets/video/code-aithon-60s.mp4"></video>
                         </div>
                         <div class="film-actions">
-                            <p class="film-caption">A 60-second walkthrough of the whole build loop — from describing a homework tracker in plain English to sharing a working link.</p>
+                            <p class="film-caption">A one-minute walkthrough of the whole build loop, from describing a homework tracker in plain English to sharing a working link.</p>
                             <div class="film-links">
                                 <a class="film-link-btn primary" href="promo-animation.html">Open interactive player &#8599;</a>
                                 <a class="film-link-btn" href="assets/video/code-aithon-60s.mp4" download>Download MP4</a>
@@ -1742,20 +1769,20 @@
 
         <!-- WHAT YOU'LL DO -->
         <h2 id="how-it-works">How It Works</h2>
-        <p>Here's the whole process in four steps. You don't need to understand code — you just describe what you want and the AI builds it.</p>
+        <p>Here's the whole process in four steps. You don't need to know how to code: describe what you want, and the AI builds it.</p>
         <ol>
-            <li><strong>Describe your idea</strong> in plain English — "I need a tip calculator that splits the bill"</li>
-            <li><strong>AI writes the <span class="vocab" data-term="code">instructions</span></strong> — you'll get a working app in about 60 seconds</li>
-            <li><strong>Test and <span class="vocab" data-term="iterate">improve</span></strong> — try it out, tell the AI what to fix or change</li>
-            <li><strong><span class="vocab" data-term="deploy">Share it</span></strong> — put it online with a link anyone can open</li>
+            <li><strong>Describe your idea</strong> in plain English (for example, "I need a tip calculator that splits the bill")</li>
+            <li><strong>AI writes the <span class="vocab" data-term="code">instructions</span></strong> and gives you a working app in about a minute</li>
+            <li><strong>Test and <span class="vocab" data-term="iterate">improve</span></strong> by trying every button and telling the AI what to fix or change</li>
+            <li><strong><span class="vocab" data-term="deploy">Share it</span></strong> online with a link anyone can open</li>
         </ol>
-        <p>That's it. Now pick which AI tool to use:</p>
+        <p>That's it. Next, pick which Google tool to use:</p>
 
         <!-- CHOOSE YOUR PATH -->
         <h2 id="choose-your-path">Choose Your Path</h2>
-        <p><strong>Not sure which to pick? Start with Gemini Canvas</strong> — it's the easiest path and you'll see your app instantly. You can always switch to AI Studio if you hit a usage limit or want more control.</p>
+        <p><strong>Not sure which to pick? Start with Gemini Canvas.</strong> It's the easiest option and shows your app right beside the chat. You can always switch to AI Studio if you hit a free limit or want more control.</p>
 
-        <blockquote class="warning"><strong>Account tip (School / Hawaii DOE):</strong> A <strong>personal Google account</strong> gives you the fewest surprises on both tools. School / HIDOE (Google Workspace for Education) accounts can now share Canvas creations to <strong>Google Classroom</strong> and export to <strong>Google Sites</strong> (where enabled by your admin), but public share links and AI Studio may still be restricted. Whatever account you use, keep real student names and private data out of your prompts.</blockquote>
+        <blockquote class="warning"><strong>Account tip (School / Hawaii DOE):</strong> A <strong>personal Google account</strong> gives you the fewest surprises on both tools. School / HIDOE (Google Workspace for Education) accounts can share Canvas creations to <strong>Google Classroom</strong> and export to <strong>Google Sites</strong> (where enabled by your admin), but public share links and AI Studio may still be restricted. Whatever account you use, keep real student names and private info out of your prompts.</blockquote>
 
         <div class="path-grid">
             <div class="path-card canvas">
@@ -1763,11 +1790,11 @@
                 <span class="path-url">gemini.google.com</span>
                 <p>Build and <strong>preview apps right beside the chat</strong>, then export straight to Google Sites in one click. The easiest starting point.</p>
                 <ul class="pros-cons">
-                    <li class="pro">Live preview — see your app instantly</li>
+                    <li class="pro">Live preview so you see your app right away</li>
                     <li class="pro">One-click Export to Google Sites (no copy-paste)</li>
-                    <li class="pro">Chat to iterate, click elements, or upload a sketch</li>
-                    <li class="pro">Free tier available (Gemini Flash)</li>
-                    <li class="con">School/HIDOE accounts may restrict public links</li>
+                    <li class="pro">Chat to change things, click elements, or upload a paper sketch</li>
+                    <li class="pro">Free tier included (Gemini Flash)</li>
+                    <li class="con">School/HIDOE accounts may block public share links</li>
                     <li class="con">Free usage limits refresh every 5 hours</li>
                 </ul>
                 <button class="path-cta" data-goto-tab="canvas-steps">Go to Canvas steps &rarr;</button>
@@ -1775,28 +1802,28 @@
             <div class="path-card studio">
                 <h3>Google AI Studio</h3>
                 <span class="path-url">aistudio.google.com/build</span>
-                <p><strong>Build mode</strong> gives you live preview, full code view, and ZIP / GitHub export — plus a generous free tier when Canvas hits a limit.</p>
+                <p><strong>Build mode</strong> gives you live preview, full code view, and ZIP or GitHub export, with a generous free tier if Canvas pauses.</p>
                 <ul class="pros-cons">
-                    <li class="pro">Generous free tier (great fallback if Canvas pauses)</li>
+                    <li class="pro">Generous free tier (good backup if Canvas hits a limit)</li>
                     <li class="pro">Build mode has live preview + full code editor</li>
                     <li class="pro">Built-in Versions history, Download ZIP &amp; GitHub sync</li>
                     <li class="pro">Chat mode also works for single offline HTML files</li>
-                    <li class="con">Slightly more developer-focused layout than Canvas</li>
+                    <li class="con">More developer-style layout than Canvas</li>
                     <li class="con">Usually requires a personal Google account</li>
                 </ul>
                 <button class="path-cta" data-goto-tab="studio-steps">Go to AI Studio steps &rarr;</button>
             </div>
         </div>
 
-        <blockquote class="tip"><strong>Which model?</strong> Both paths default to <strong>Gemini Flash</strong>, which is free and plenty capable for building apps. Stick with the default — no need to upgrade or change settings.</blockquote>
+        <blockquote class="tip"><strong>Which model?</strong> Both tools default to <strong>Gemini Flash</strong>, which is free, fast, and plenty good for building apps. Stick with the default; no need to upgrade or change settings.</blockquote>
 
         <!-- THE SUPER PROMPT -->
         <h2 id="the-super-prompt">The Super Prompt</h2>
-        <p>This prompt tells Gemini how to behave — think of it as a <strong>lesson plan</strong> or <strong>job description</strong> for the AI. It produces a single <strong><span class="vocab" data-term="HTML file">HTML file</span></strong> — just one text file your browser knows how to open as a working app, even offline.</p>
+        <p>This prompt tells Gemini how to behave, like a <strong>lesson plan</strong> or <strong>job description</strong>. It asks for a single <strong><span class="vocab" data-term="HTML file">HTML file</span></strong>: one plain text file your browser can open as a working app, even offline.</p>
 
-        <blockquote class="tip"><strong>You do NOT need to understand the text below.</strong> It's a set of instructions for the AI, not for you. Even when modern Gemini models don't need all this ceremony, writing the brief is how you figure out what you're actually asking for. Just click "Copy" and paste the whole thing.</blockquote>
+        <blockquote class="tip"><strong>You do NOT need to understand the text below.</strong> It's instructions for the AI, not for you. Even when newer Gemini models don't need every rule here, writing a clear brief helps you figure out what you actually want. Just click "Copy" and paste the whole thing.</blockquote>
 
-        <p><strong>Click the "Copy" button</strong> in the top-right corner of the box below — it copies everything for you. Then paste it into Gemini before describing your app.</p>
+        <p><strong>Click the "Copy" button</strong> in the top-right corner of the box below, then paste it into Gemini before describing your app.</p>
         <pre><code>VIBE CODING ASSISTANT - Single File App Generator
 
 You are an expert at creating simple, functional single-file web apps for coding novices. Your goal is to turn rough ideas into working prototypes that can be opened directly in a web browser.
@@ -1853,7 +1880,7 @@ What app would you like to build today?</code></pre>
                         <li>Sign in with your <strong>personal</strong> Google account (or your school/HIDOE account if Gemini + Google Sites/Classroom are enabled)</li>
                         <li>In the prompt box, click <strong><code>+</code> (Upload and tools) → More tools → Canvas</strong>. You'll see a <strong>Canvas</strong> chip appear in the message box.</li>
                     </ol>
-                    <blockquote class="tip"><strong>Already logged into your school account?</strong> Open a private/incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> in Chrome) and sign in with your personal Gmail there.</blockquote>
+                    <blockquote class="tip"><strong>Already logged into your school account?</strong> Open an incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with your personal Gmail there.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-01-open.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-01-open.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-01-open.webp</span>
@@ -1865,12 +1892,12 @@ What app would you like to build today?</code></pre>
             <details class="canvas-step">
                 <summary><span class="step-num">2</span> Paste the super prompt + describe your app</summary>
                 <div class="details-body">
-                    <p>Paste the super prompt you copied (<a href="#the-super-prompt">from above</a>), then press Enter twice and type your app idea below it — all in one message. Example:</p>
+                    <p>Paste the super prompt you copied (<a href="#the-super-prompt">from above</a>), press Enter twice, and type your app idea below it in the same message. Example:</p>
                     <pre><code>[the super prompt you already copied]
 
 Build me a conference contact tracker. Simple text inputs for name, note, and follow-up action. Add a timestamp automatically. Let me copy everything to clipboard at the end.</code></pre>
                     <p>Hit <strong>Send</strong> and wait 30–90 seconds. Gemini will think, then generate your app in the Canvas panel.</p>
-                    <blockquote class="tip"><strong>Bonus move — sketch it!</strong> You can also click <strong><code>+</code></strong> to upload a photo of a hand-drawn paper sketch and ask Gemini Canvas to turn your sketch into a working web app.</blockquote>
+                    <blockquote class="tip"><strong>Bonus move: sketch it!</strong> You can also click <strong><code>+</code></strong> to upload a photo of a hand-drawn paper sketch and ask Gemini Canvas to turn your sketch into a working web app.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-02-prompt.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-02-prompt.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-02-prompt.webp</span>
@@ -1884,12 +1911,12 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 <div class="details-body">
                     <p>When Gemini generates your app, the <strong>Canvas panel</strong> on the right opens with a live preview:</p>
                     <ul>
-                        <li><strong>Preview</strong> — try your working app, click every button, fill in every field</li>
-                        <li><strong>Code</strong> — see and edit the <span class="vocab" data-term="HTML = structure, CSS = styling, JS = interactivity">HTML/CSS/JS</span> code directly</li>
-                        <li><strong>Select &amp; ask</strong> — click a part of the app and describe what you want changed in plain English</li>
-                        <li><strong>Undo / Redo</strong> — step back to a previous version anytime from the top bar</li>
+                        <li><strong>Preview</strong>: try your working app, click every button, fill in every field</li>
+                        <li><strong>Code</strong>: see and edit the <span class="vocab" data-term="HTML = structure, CSS = styling, JS = interactivity">HTML/CSS/JS</span> code directly</li>
+                        <li><strong>Select &amp; ask</strong>: click a part of the app and describe what you want changed in plain English</li>
+                        <li><strong>Undo / Redo</strong>: step back to a previous version anytime from the top bar</li>
                     </ul>
-                    <blockquote class="warning"><strong>Heads up about saving in Canvas preview:</strong> Gemini's Canvas preview sandbox can look like it saved your data, then lose it when you reload. That's a preview-window quirk, not necessarily a bug in your code — test saving after you export or open the file in a real browser tab.</blockquote>
+                    <blockquote class="warning"><strong>Heads up about saving in Canvas preview:</strong> Gemini's preview window can look like it saved your data, then lose it when you reload. That's a quirk of the preview sandbox, not necessarily a bug in your app. Test saving after you export or open the file in a real browser tab.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-03-preview.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-03-preview.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-03-preview.webp</span>
@@ -1919,17 +1946,17 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 <div class="details-body">
                     <p>When you're happy with your app, pick how you want to take it out of Canvas:</p>
                     <ul>
-                        <li><strong>Fastest to publish online:</strong> Click <strong>Export → Google Sites</strong> right from the Canvas toolbar — it opens a ready-to-publish Google Site draft with your app already embedded.</li>
+                        <li><strong>Fastest to publish online:</strong> Click <strong>Export → Google Sites</strong> right from the Canvas toolbar. It opens a ready-to-publish Google Site draft with your app already embedded.</li>
                         <li><strong>Sharing with a class (School / HIDOE):</strong> Click <strong>Share → Share to Classroom</strong> to attach your app straight to a Google Classroom post or assignment (if enabled by your school).</li>
                         <li><strong>Get the raw HTML file (for GitHub Pages, offline use, or editing):</strong>
                             <ol>
                                 <li>Click the <strong>Code</strong> tab in the Canvas panel</li>
                                 <li>Click inside the code text itself, select all (<kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Cmd</kbd>+<kbd>A</kbd>), and copy (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Cmd</kbd>+<kbd>C</kbd>)</li>
-                                <li>Test instantly in <a href="https://lpcode808.github.io/HTML-previewer" target="_blank">HTML Playground</a> or edit/save in <a href="https://vscode.dev" target="_blank">vscode.dev</a> — no install needed</li>
+                                <li>Test right away in <a href="https://lpcode808.github.io/HTML-previewer" target="_blank">HTML Playground</a> or edit and save in <a href="https://vscode.dev" target="_blank">vscode.dev</a> with no install</li>
                             </ol>
                         </li>
                     </ul>
-                    <blockquote class="warning"><strong>Common trap:</strong> The <strong>Copy</strong> button under Gemini's chat message copies the <em>chat text</em>, not your app. Always open the <strong>Code</strong> tab first before copying. Also note: Gemini's public <code>g.co/gemini/share</code> links let anyone with the link view/edit app data and don't reliably save on iPhone — use Google Sites or GitHub Pages for a real shareable URL.</blockquote>
+                    <blockquote class="warning"><strong>Common trap:</strong> The <strong>Copy</strong> button under Gemini's chat message copies the <em>chat reply</em>, not your app. Always open the <strong>Code</strong> tab first before copying. Also skip Gemini's public <code>g.co/gemini/share</code> links for finished apps (anyone with the link can edit data, and saving is spotty on iPhone); use Google Sites or GitHub Pages instead.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-05-code-copy.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-05-code-copy.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-05-code-copy.webp</span>
@@ -1951,8 +1978,8 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 <div class="details-body">
                     <ol>
                         <li>Go to <strong><a href="https://aistudio.google.com/build" target="_blank">aistudio.google.com/build</a></strong> (or go to <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> and click <strong>Build</strong> in the sidebar)</li>
-                        <li>Sign in with your <strong>personal</strong> Google account. Already logged into a school account? Use an <strong>incognito window</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>).</li>
-                        <li>Leave the default free <strong>Gemini Flash</strong> model selected — no settings changes needed.</li>
+                        <li>Sign in with your <strong>personal</strong> Google account. Already logged into a school account? Open an <strong>incognito window</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac).</li>
+                        <li>Leave the default free <strong>Gemini Flash</strong> model selected. No settings changes needed.</li>
                     </ol>
                     <!-- TODO: screenshot assets/screenshots/aistudio-01-home.webp -->
                     <figure class="guide-shot placeholder" data-shot="aistudio-01-home.webp">
@@ -1982,7 +2009,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                     <ol>
                         <li>Test every button and input right in the <strong>Preview</strong> pane</li>
                         <li>Switch to the <strong>Code</strong> tab anytime to inspect the files AI Studio wrote</li>
-                        <li>Ask for improvements in the chat panel — <strong>one small change at a time</strong></li>
+                        <li>Ask for improvements in the chat panel, <strong>one small change at a time</strong></li>
                         <li>If an edit breaks something, open <strong>Settings → Versions</strong> to roll back to an earlier snapshot</li>
                     </ol>
                     <!-- TODO: screenshot assets/screenshots/aistudio-03-build-preview.webp -->
@@ -1996,9 +2023,9 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             <details class="studio-step">
                 <summary><span class="step-num">4</span> Export or sync your code</summary>
                 <div class="details-body">
-                    <p>Don't leave your work trapped in a browser tab — download or sync your code before closing:</p>
+                    <p>Don't leave your work trapped in a browser tab. Download or sync your code before closing:</p>
                     <ul>
-                        <li><strong>Push straight to GitHub:</strong> Open <strong>Settings → GitHub</strong> to create a new GitHub repo (or link an existing one) and sync your app with one click.</li>
+                        <li><strong>Push straight to GitHub:</strong> Open <strong>Settings → GitHub</strong> to create a new GitHub project (repo) or link an existing one, then sync your app in one click.</li>
                         <li><strong>Download a copy:</strong> Use the <strong>Download ZIP</strong> option in the toolbar/settings to save the whole project to your computer.</li>
                         <li><strong>Need one single <code>index.html</code> file?</strong> Ask Build mode (or use Chat mode below) to output a single self-contained HTML file, then copy from the Code tab.</li>
                     </ul>
@@ -2113,7 +2140,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
 
         <!-- ITERATION TIPS -->
         <h2 id="iteration-tips">Prompting &amp; Iteration Tips</h2>
-        <p>The first version is never perfect — that's expected. <strong>The rate of feedback is your speed limit:</strong> small steps, small rerolls.</p>
+        <p>The first version is rarely perfect, and that's normal. <strong>Your speed limit is how fast you test and give feedback:</strong> small steps, small rerolls.</p>
         <pre><code>Write prompt → Generate → Test → Find problem → Improve prompt → Repeat</code></pre>
 
         <h3 id="reroll-or-translate">Reroll, or Translate?</h3>
@@ -2403,16 +2430,16 @@ My question / what I want to change:
 
         <!-- DEPLOY -->
         <h2 id="share-your-app">Share Your App Online</h2>
-        <p>Your app works — now <span class="vocab" data-term="deploy">put it on the internet</span> so anyone can open it with a link.</p>
+        <p>Your app works. Now <span class="vocab" data-term="deploy">put it online</span> so anyone can open it with a link.</p>
 
         <details class="deploy-step" open>
             <summary>Option A: Google Sites — Easiest (2–5 min, no new accounts)</summary>
             <div class="details-body">
-                <p><strong>Fastest (Gemini Canvas users — 1 click):</strong></p>
+                <p><strong>Fastest (Gemini Canvas users, 1 click):</strong></p>
                 <ol>
                     <li>In Gemini Canvas, click <strong>Export → Google Sites</strong> on your interactive app</li>
-                    <li>Your app opens directly in a new Google Sites draft — already embedded and interactive</li>
-                    <li>Click <strong>Publish</strong> (top right) → choose a URL slug → <strong>Publish</strong></li>
+                    <li>Your app opens in a new Google Sites draft, already embedded and working</li>
+                    <li>Click <strong>Publish</strong> (top right) → pick a short web address (like <code>my-tip-calc</code>) → <strong>Publish</strong></li>
                 </ol>
                 <!-- TODO: screenshot assets/screenshots/deploy-01-sites-from-gemini.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-01-sites-from-gemini.webp">
@@ -2427,7 +2454,7 @@ My question / what I want to change:
                     <li>Go to <strong><a href="https://sites.google.com" target="_blank">sites.google.com</a></strong> → click <strong>"Blank site"</strong> (the + button) and name your site</li>
                     <li>Click <strong>Insert → Embed → Embed code</strong> tab (or <strong>Pages → + → Full page embed</strong> so your app fills the screen)</li>
                     <li>Paste your entire <code>index.html</code> code → click <strong>Next → Insert</strong></li>
-                    <li>Click <strong>Publish</strong> (top right) → choose a URL slug → <strong>Publish</strong></li>
+                    <li>Click <strong>Publish</strong> (top right) → pick a short web address (like <code>my-tip-calc</code>) → <strong>Publish</strong></li>
                 </ol>
                 <!-- TODO: screenshot assets/screenshots/deploy-02-sites-manual-embed.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-02-sites-manual-embed.webp">
@@ -2436,7 +2463,7 @@ My question / what I want to change:
                 </figure>
 
                 <p>Your URL: <code>https://sites.google.com/view/YOUR-SITE-NAME</code></p>
-                <blockquote class="warning"><strong>Test on a phone before you share:</strong> An embed doesn't always behave identically to the standalone file, and saving data between visits (<code>localStorage</code>) may not persist inside Google Sites. If saving seems broken after embedding, use GitHub Pages below — it's more reliable.</blockquote>
+                <blockquote class="warning"><strong>Test on a phone before you share:</strong> An embedded app can behave differently from the standalone file, and saving data between visits (<code>localStorage</code>) may not stick inside Google Sites. If saving seems broken after embedding, use GitHub Pages below instead.</blockquote>
                 <!-- TODO: screenshot assets/screenshots/deploy-03-sites-published.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-03-sites-published.webp">
                     <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/deploy-03-sites-published.webp</span>
@@ -2446,18 +2473,18 @@ My question / what I want to change:
         </details>
 
         <details class="deploy-step">
-            <summary>Option B: GitHub Pages — More robust (10–15 min, needs GitHub account)</summary>
+            <summary>Option B: GitHub Pages — More reliable (10–15 min, needs GitHub account)</summary>
             <div class="details-body">
-                <blockquote class="tip"><strong>Using AI Studio Build mode?</strong> You can skip steps 2–3 by opening <strong>Settings → GitHub</strong> inside AI Studio to create a repo and push your code directly, then enable Pages in step 4.</blockquote>
+                <blockquote class="tip"><strong>Using AI Studio Build mode?</strong> You can skip steps 2–3 by opening <strong>Settings → GitHub</strong> inside AI Studio to create a project and push your code directly, then turn on Pages in step 4.</blockquote>
                 <ol>
-                    <li><strong>Create a GitHub account</strong> at <a href="https://github.com/signup" target="_blank">github.com/signup</a> (use a personal email, pick a username you'll keep — it's part of your URL)</li>
-                    <li><strong>Create a new <span class="vocab" data-term="repository">project folder</span>:</strong> Click <strong>+</strong> → New repository → name it lowercase, no spaces (e.g. <code>my-app</code>) → Public → check "Add a README" → Create</li>
+                    <li><strong>Create a GitHub account</strong> at <a href="https://github.com/signup" target="_blank">github.com/signup</a> (use a personal email and pick a username you'll keep, since it becomes part of your link)</li>
+                    <li><strong>Create a new <span class="vocab" data-term="repository">project folder</span>:</strong> Click <strong>+</strong> → New repository → name it lowercase with no spaces (e.g. <code>my-app</code>) → Public → check "Add a README" → Create</li>
                     <li><strong>Upload your file:</strong> Click <strong>Add file → Upload files</strong> → drag in <code>index.html</code> → click <strong><span class="vocab" data-term="commit">Commit changes</span></strong></li>
-                    <li><strong>Enable Pages:</strong> Settings → Pages → Source: "Deploy from a branch" → Branch: main → folder: / (root) → Save</li>
-                    <li><strong>Wait 2 minutes</strong>, then refresh the Pages settings — look for the green banner with your URL</li>
+                    <li><strong>Turn on Pages:</strong> Settings → Pages → Source: "Deploy from a branch" → Branch: main → folder: / (root) → Save</li>
+                    <li><strong>Wait 2 minutes</strong>, then refresh the Pages settings and look for the green banner with your live link</li>
                 </ol>
                 <p>Your URL: <code>https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/</code></p>
-                <p><strong>To update:</strong> Click the file on GitHub → pencil icon → replace code → Commit → wait 1–2 min → hard refresh (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>)</p>
+                <p><strong>To update later:</strong> Click the file on GitHub → pencil icon → replace code → Commit → wait 1–2 min → force-reload the page (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on Mac)</p>
                 <!-- TODO: screenshot assets/screenshots/deploy-04-github-upload.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-04-github-upload.webp">
                     <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/deploy-04-github-upload.webp</span>
@@ -2474,7 +2501,7 @@ My question / what I want to change:
         <details class="deploy-step">
             <summary>Option C: Just send the file directly</summary>
             <div class="details-body">
-                <p>Email or AirDrop <code>index.html</code> as an attachment. Anyone can download it, double-click it, and run it offline in Chrome or Safari — or paste it into <a href="https://lpcode808.github.io/HTML-previewer" target="_blank">HTML Playground</a>. No accounts, no hosting.</p>
+                <p>Email or AirDrop <code>index.html</code> as an attachment. Anyone can download it, double-click it, and run it offline in Chrome or Safari, or paste it into <a href="https://lpcode808.github.io/HTML-previewer" target="_blank">HTML Playground</a>. No accounts, no hosting.</p>
                 <blockquote class="tip"><strong>Safety tip:</strong> Got someone else's HTML file? Before opening it, you can paste it into a chatbot you trust and ask: <em>"Anything sketchy in here?"</em></blockquote>
             </div>
         </details>
@@ -2494,18 +2521,18 @@ My question / what I want to change:
             </div>
             <div class="mini-card accent-blue">
                 <h4>Gemini is off on my school/HIDOE account</h4>
-                <p>Open an incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>) and sign in with a <strong>personal Gmail</strong>. Keep real student names and private info out of prompts.</p>
+                <p>Open an incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with a <strong>personal Gmail</strong>. Keep real student names and private info out of prompts.</p>
             </div>
             <div class="mini-card accent-teal">
                 <h4>I'm on a phone</h4>
-                <p>You can build and test in Gemini on your phone, but download or export the final file from a laptop or Chromebook later for full editing controls.</p>
+                <p>You can build and test in Gemini on your phone, then download or export the final file from a laptop or Chromebook later for full editing controls.</p>
             </div>
         </div>
 
         <details class="troubleshoot">
             <summary>I have no idea what to build</summary>
             <div class="details-body">
-                <p>Check the <a href="#app-ideas">App Ideas table</a> above for a full list of starter projects by category, or ask Gemini to <strong>interview you</strong> with 5 quick questions about a daily annoyance.</p>
+                <p>Check the <a href="#app-ideas">App Ideas table</a> above for starter projects by category, or ask Gemini to <strong>interview you</strong> with 5 quick questions about a daily annoyance.</p>
             </div>
         </details>
 
@@ -2525,8 +2552,8 @@ My question / what I want to change:
             <summary>App doesn't do anything when I click buttons</summary>
             <div class="details-body">
                 <ul>
-                    <li>Make sure you copied ALL the code from the <strong>Code</strong> tab (not the chat reply!) — verify you got <code>&lt;!DOCTYPE html&gt;</code> at the start and <code>&lt;/html&gt;</code> at the end</li>
-                    <li>Open browser console: press <kbd>F12</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>) → <strong>Console</strong> tab → look for red errors</li>
+                    <li>Make sure you copied ALL the code from the <strong>Code</strong> tab (not the chat reply). Check that you have <code>&lt;!DOCTYPE html&gt;</code> at the start and <code>&lt;/html&gt;</code> at the end.</li>
+                    <li>Open the browser console: press <kbd>F12</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>) → <strong>Console</strong> tab → look for red errors</li>
                     <li>Copy the red error text and paste it back to Gemini: "I'm getting this error: [paste]. Fix it."</li>
                 </ul>
                 <!-- TODO: screenshot assets/screenshots/tools-03-devtools-console.webp -->
@@ -2553,8 +2580,8 @@ My question / what I want to change:
                 <ul>
                     <li>If you built in Gemini Canvas, try one-click <strong>Export → Google Sites</strong> instead of manual copy-paste</li>
                     <li>If embedding manually, verify you pasted the FULL code from <code>&lt;!DOCTYPE html&gt;</code> to <code>&lt;/html&gt;</code></li>
-                    <li>Try a hard refresh: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></li>
-                    <li>Some apps won't work inside Sites — try GitHub Pages instead</li>
+                    <li>Try a force-reload: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>)</li>
+                    <li>Some apps won't work inside Google Sites; try GitHub Pages instead</li>
                 </ul>
             </div>
         </details>
@@ -2597,7 +2624,7 @@ My question / what I want to change:
 
         <!-- CHAT COMPANION -->
         <h2 id="ai-workshop-coach">Your Personal AI Workshop Coach</h2>
-        <p>Want a guide that walks you through everything step-by-step, answers your questions, and cheers you on? Copy the prompt below and <strong>paste it into a brand-new Gemini chat</strong> (separate from the one where you're building your app). It turns Gemini into an interactive coach.</p>
+        <p>Want a patient coach that walks you through every step and answers questions as you go? Copy the prompt below and <strong>paste it into a brand-new Gemini chat</strong> (separate from the one where you're building your app).</p>
 
         <blockquote class="tip"><strong>Works everywhere:</strong> Paste this into Gemini, ChatGPT, Claude, or any AI chat. Great for self-paced learning, teacher prep, or running a workshop where participants learn at their own pace. Yes, this includes the super prompt you already saw — that's intentional so the coach prompt is self-contained.</blockquote>
 
@@ -2699,23 +2726,23 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
 
         <!-- GLOSSARY -->
         <h2 id="glossary">Glossary</h2>
-        <p>Real terms you'll hear developers use. You've already been doing all of this — now you know the words for it.</p>
+        <p>Real terms you'll hear developers use. You've already been doing all of this; now you know the words for it.</p>
         <div class="glossary-grid">
             <div class="glossary-item">
                 <div class="glossary-term">HTML</div>
-                <div class="glossary-def">The language that defines the structure of a web page — headings, buttons, text fields. Your app is one HTML file.</div>
+                <div class="glossary-def">The structure of a web page: headings, buttons, and text fields. Your whole app lives in one HTML file.</div>
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">CSS</div>
-                <div class="glossary-def">The part that controls how things look — colors, fonts, spacing, layout. "Make it dark mode" is a CSS change.</div>
+                <div class="glossary-def">The part that controls how things look: colors, fonts, spacing, and layout. "Make it dark mode" is a CSS change.</div>
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">JavaScript (JS)</div>
-                <div class="glossary-def">The part that makes things happen — button clicks, calculations, saving data. The "brain" of your app.</div>
+                <div class="glossary-def">The part that makes things happen: button clicks, calculations, and saving data. The "brain" of your app.</div>
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">Deploy</div>
-                <div class="glossary-def">Putting your app on the internet so anyone can open it with a URL. You did this with Google Sites or GitHub Pages.</div>
+                <div class="glossary-def">Putting your app online so anyone can open it with a link. You did this with Google Sites or GitHub Pages.</div>
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">Repository (repo)</div>
@@ -2723,23 +2750,23 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">Commit</div>
-                <div class="glossary-def">Saving a change on GitHub. Each commit is a snapshot you can go back to — like version history in Google Docs.</div>
+                <div class="glossary-def">Saving a snapshot of your changes on GitHub so you can go back to it later, like version history in Google Docs.</div>
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">Code</div>
-                <div class="glossary-def">Text instructions that tell a computer what to do. Your HTML file is code — but the AI wrote it for you.</div>
+                <div class="glossary-def">Text instructions that tell a computer what to do. Your HTML file is code, even when the AI wrote it for you.</div>
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">Iterate</div>
-                <div class="glossary-def">Making something better one small change at a time. Test → find a problem → fix it → repeat. That's iteration.</div>
+                <div class="glossary-def">Making something better one small change at a time: test, find a problem, fix it, repeat.</div>
             </div>
             <div class="glossary-item">
                 <div class="glossary-term">Prompt</div>
-                <div class="glossary-def">What you type to tell the AI what to do. A good prompt is specific: "Add a dark mode toggle" beats "make it better."</div>
+                <div class="glossary-def">What you type to tell the AI what to do. Specific beats vague: "Add a dark mode toggle" works much better than "make it better."</div>
             </div>
             <div class="glossary-item">
-                <div class="glossary-term">localhost</div>
-                <div class="glossary-def">Your own computer. When you double-click your HTML file and it opens in the browser, that's running "locally."</div>
+                <div class="glossary-term">Local / localhost</div>
+                <div class="glossary-def">Running an app on your own computer instead of on a public website, like when you double-click your saved HTML file in Chrome or Safari.</div>
             </div>
         </div>
 
@@ -2749,9 +2776,9 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             Remember: make first, code later. You describe what you want, the AI builds it. Have fun!
         </p>
         <p style="text-align: center; margin-top: 1.5rem;">
-            <a href="guide-map.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: var(--accent-blue); text-decoration: none; font-size: 0.85rem; transition: border-color 0.2s, background 0.2s;" onmouseover="this.style.borderColor='var(--accent-blue)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+            <a href="guide-map.html" class="footer-map-btn">
                 View as Journey Map &rarr;
-                <span style="font-size: 0.7rem; color: var(--text-muted);">visual roadmap &middot; 4 phases</span>
+                <span class="footer-map-sub">visual roadmap &middot; 4 phases</span>
             </a>
         </p>
 
