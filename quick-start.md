@@ -188,6 +188,10 @@ After each new version of the code:
 - Windows: you saved as `.txt`. Open File Explorer, right-click the file, Rename, change `.txt` to `.html`.
 - Either: right-click the file > Open With > Chrome (or Firefox)
 
+### "App looks plain or blank without internet"
+- The app is loading something from the web. Paste this prompt into Gemini (along with your code if you're in a new chat):
+> Convert this file to work with no internet. Replace every Tailwind class with plain CSS in one `<style>` tag, including hover effects and phone-size layouts. Replace any Font Awesome icons with emoji. Use system fonts. Keep everything else exactly the same, and send the complete file.
+
 ### "The app doesn't do anything when I click buttons"
 - Copy ALL the code — scroll to the bottom of Gemini's response to make sure you got `</html>`
 - Open the browser's developer console: press **F12**, click the **Console** tab, look for red errors
