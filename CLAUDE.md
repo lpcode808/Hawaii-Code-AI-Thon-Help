@@ -16,7 +16,7 @@ Workshop materials for a **beginner AI vibe-coding hackathon** for **middle & hi
 | File | Purpose | Audience |
 |------|---------|---------|
 | `gemini-guide.html` | **Primary deliverable** — interactive guide with TOC, search, copy blocks, expandable steps, screenshot placeholders, and AI Workshop Coach prompt. Links to journey map at hero & footer. | Participants (self-paced or projected) |
-| `guide-map.html` | **Journey map** — scrollable vertical roadmap with 4 phases, fork/fan SVG connectors, 13 clickable cards deep-linking into `gemini-guide.html`, and 3 help/reference cards. | Participants + Facilitators (for projection) |
+| `guide-map.html` | **Journey map** — scrollable vertical roadmap with 4 phases, fork/fan SVG connectors, 13 clickable cards deep-linking into `gemini-guide.html`, and 4 help/reference cards. | Participants + Facilitators (for projection) |
 | `promo-animation.html` | **Part 1 film (how it works), about 60 s** — 8 beats on a 1920×1080 canvas, drawn by `renderAt(t)` from the time alone. Music + effects, fonts and QR embedded, so it runs offline. Built and checked by `promo/` (see `promo/README.md`). | Facilitators (projected at kickoff, hallway loop) |
 | `prequel-animation.html` | **Part 0 film (persuade)** — 60 s for educators: the KS EdTech talk's 21A → 21 argument (writing the code used to be the work → the middle got cheap → what to make + testing are the job), the old way failing (errors pile up, the music stalls and dulls, both ends go gray, the screen cracks and shatters), a testing beat (tip splitter: no error, still wrong), "moves we already teach", you don't need / you need (time, curiosity), CTA (February 2027, one week, one theme, crafted by teachers, start tinkering now). Same engine and player as `promo-animation.html`. | Educators deciding whether to come (students watching too) |
 | `assets/video/code-aithon-60s.mp4`, `code-aithon-why-60s.mp4` | The two films rendered to H.264 1080p30 with sound (`promo/video.mjs`) | Facilitators |
@@ -25,7 +25,9 @@ Workshop materials for a **beginner AI vibe-coding hackathon** for **middle & hi
 | `superprompt.md` | The core prompt to paste into Gemini before describing an app | Participants |
 | `quick-start.md` | Step-by-step participant walkthrough (AI Studio Build + Chat fallback) | Participants |
 | `understand-your-code.md` | 4 quick file moves + 3 follow-up prompts: big picture, code tour, tutor mode | Participants + Teachers |
-| `deploy-guide.md` | One-click Gemini → Google Sites export, manual Google Sites embed, Classroom, and GitHub Pages | Participants |
+| `deploy-guide.md` | One-click Gemini → Google Sites export, manual Google Sites embed, Classroom, GitHub Pages, `github.dev`, and Cloudflare Pages | Participants |
+| `agent-guide.md` | **Agent Playbook** — kickoff interview, zero-build/offline & secret/PII guardrails, starter `AGENTS.md` template, local QA, and `gh` Pages deploy | Advanced participants + Coding agents |
+| `llms.txt` | Machine-readable index of workshop guides for coding agents and LLM tools | Coding agents |
 | `SCREENSHOT-PLAN.md` | Capture brief & Observed UI Log for a browser-enabled agent to shoot late-2026 screenshots | Browser/QA Agent |
 | `ANIMATION-BRIEF.md` | 60-second hype/explainer animation storyboard, palette, and technical contract | Animation Agent |
 | `SOURCE-MAP.md` | Provenance of all workshop materials — what was synthesized from where | Internal reference |
@@ -57,7 +59,7 @@ Single-file HTML, no build step, GitHub Pages-ready.
 - TOC sidebar (auto-generated from `h2[id]`/`h3[id]`, expand/collapse, active tracking)
 - Cmd+K search modal (searches `h2, h3, p, li, td, summary, pre`, opens parent `<details>` + correct tab on jump)
 - Copy buttons on all `<pre>` blocks (injected via `attachCopyButtons()`)
-- Expandable `<details>` sections (steps, prompts, troubleshooting, deploy)
+- Expandable `<details>` sections (steps, prompts, troubleshooting, deploy, collapsed `Level Up` drawers)
 - Tab switcher for Canvas vs AI Studio paths (`data-tab` attribute pattern)
 - Screenshot placeholders (`figure.guide-shot.placeholder[data-shot]`) wired to `SCREENSHOT-PLAN.md` filenames
 - Reading progress bar
@@ -67,19 +69,20 @@ Single-file HTML, no build step, GitHub Pages-ready.
 **Fonts:** Sora (display) + Source Serif 4 (body) + JetBrains Mono (code) via Google Fonts
 
 **Sections in order (by `h2[id]`):**
-1. Hero — tagline, *"Make first, code later. You are the project manager — the AI is your developer."*
+1. Hero — tagline, *"Make first, code later. You are the project manager — the AI is your developer."*, quiet jump links to Journey Map and `#level-up`
 2. `#how-it-works` — 4-step plain-English overview
 3. `#choose-your-path` — two-column path cards + HIDOE/personal account callout
-4. `#the-super-prompt` — lesson plan / job description brief + upgraded single-file super prompt
+4. `#the-super-prompt` — lesson plan / job description brief + upgraded single-file super prompt + collapsed Level Up drawer
 5. `#step-by-step` — tabbed Gemini Canvas / AI Studio (Build + Chat) step-by-step with screenshot placeholders
 6. `#app-ideas` — category table
-7. `#iteration-tips` — Reroll vs. Translate, Two Moves Past Prompting (AI interviews you / Point, don't describe), Test with a real person, prompt templates
+7. `#iteration-tips` — Reroll vs. Translate, Two Moves Past Prompting (AI interviews you / Point, don't describe), Test with a real person, prompt templates, collapsed `github.dev` / `vscode.dev` Level Up drawer
 8. `#understand-your-code` — 4 quick file moves (Find it / Predict / Break it / Reflect), Gemini Notebook tip, and 3 full prompts
-9. `#share-your-app` — 1-click Export to Google Sites, Share to Classroom, manual Sites embed, GitHub Pages, direct file
+9. `#share-your-app` — 1-click Export to Google Sites, Share to Classroom, manual Sites embed, GitHub Pages, direct file, collapsed Cloudflare Pages + secret/PII safety Level Up drawer
 10. `#troubleshooting` — "If It Goes Sideways" 4-card quick rescue grid + 9 expandable fixes
 11. `#ai-workshop-coach` — self-contained 5-phase coaching prompt for any AI chat
-12. `#glossary` — 10 terms, 2-column card grid
-13. Footer — "View as Journey Map →" link to `guide-map.html`
+12. `#level-up` — GitHub Builder workflow + Coding Agent track + `#agent-kickoff-prompt` pointing to `agent-guide.md` and `llms.txt`
+13. `#glossary` — 10 terms, 2-column card grid
+14. Footer — "View as Journey Map →" link to `guide-map.html`
 
 ---
 

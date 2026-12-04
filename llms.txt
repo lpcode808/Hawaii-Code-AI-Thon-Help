@@ -1,0 +1,22 @@
+# Hawaiʻi Code AI-Thon — Workshop & Builder Guides
+
+> Problem-first web app building for students, teachers, and Hawaiʻi DOE educators — from zero-code single-file HTML in Gemini Canvas to GitHub Pages repos and coding agents.
+
+## For Coding Agents (Start Here)
+
+- [Agent Playbook (agent-guide.md)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/agent-guide.md): End-to-end instructions for Claude Code, Codex, Gemini CLI, Cursor, and cloud agents — kickoff interview, offline/static guardrails, starter AGENTS.md template, mobile + console QA, and `gh` GitHub Pages deployment.
+
+## Participant Prompts & Guides
+
+- [Interactive Guide (gemini-guide.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/gemini-guide.html): Complete participant guide with super prompt, Gemini Canvas and AI Studio steps, iteration tips, code walkthroughs, deploy guides, troubleshooting, and AI Workshop Coach.
+- [The Super Prompt (superprompt.md)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/superprompt.md): Copy-paste prompt for Gemini Canvas or AI Studio that enforces single-file offline HTML, system fonts, CSS variable palettes, and defensive JavaScript.
+- [Quick Start (quick-start.md)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/quick-start.md): Step-by-step participant walkthrough with Google Doc tracking template.
+- [Understand Your Code (understand-your-code.md)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/understand-your-code.md): Four quick file moves plus three follow-up prompts for learning how generated HTML/CSS/JS works.
+- [Deploy Guide (deploy-guide.md)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/deploy-guide.md): Publishing via Google Sites, Google Classroom, GitHub Pages, `github.dev`, Cloudflare Pages, or direct HTML file sharing.
+
+## Visual & Facilitator Resources
+
+- [Workshop Journey Map (guide-map.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/guide-map.html): Visual 4-phase roadmap linking every section of the guide.
+- [Part 0 Film — Why Make Things (prequel-animation.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/prequel-animation.html): One-minute offline HTML film for educators deciding whether to attend.
+- [Part 1 Film — How It Works (promo-animation.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/promo-animation.html): One-minute offline HTML film walking through frame, generate, test, and ship.
+- [Facilitator Guide (README.md)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/README.md): Event agenda, setup checklist, contingency plans, and teaching notes.

@@ -91,6 +91,15 @@ When you have a new version of your `index.html`:
 6. Click **"Commit changes"** > "Commit changes" again
 7. Wait 1–2 minutes, then hard-refresh the page: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac)
 
+### Level Up: Browser IDE, Branch Previews & Public-Repo Safety
+
+- **Edit right in your browser (`github.dev`):** Open your GitHub repo and press the **`.`** (period) key to launch **github.dev** — full VS Code in Chrome for multi-file edits (`index.html`, `styles.css`, `app.js`) and direct commits with zero install. (Or use [vscode.dev](https://vscode.dev) → **Open Remote Repository**.)
+- **Instant branch previews (Cloudflare Pages):** Connect your repo to free [Cloudflare Pages](https://pages.cloudflare.com) to get a live preview link for every branch or pull request before updating `main`.
+- **Two public-repo safety rules (Hawaiʻi school & public projects):**
+  1. **Never commit API keys (`GEMINI_API_KEY`, etc.) to GitHub:** Every file on GitHub Pages or Cloudflare Pages is public, and exposed keys are scraped and disabled quickly. Keep v1 client-only, share a hosted **Google AI Studio** link for AI features, let personal users paste their own key into `sessionStorage`, or put keys behind a Cloudflare Worker / Google Apps Script proxy.
+  2. **Zero student PII:** Never commit real student names, IDs, grades, or emails anywhere in your repo, sample data, or `#hash` share URLs (git history stays public too).
+- **Using a coding agent?** Point Claude Code, Codex, Gemini CLI, or Cursor at [agent-guide.md](agent-guide.md) (index at [llms.txt](llms.txt)).
+
 ---
 
 ## Option C: Send the File Directly (Simplest of All)
