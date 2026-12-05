@@ -38,7 +38,9 @@ The process: **Research → Generate → Tweak → Deploy**
 | `superprompt.md` | Participants | The prompt to paste into Gemini before describing an app |
 | `quick-start.md` | Participants | Step-by-step walkthrough with Google Doc template |
 | `understand-your-code.md` | Participants + Teachers | 4 quick file moves + 3 follow-up prompts to understand generated code |
-| `deploy-guide.md` | Participants | Share via 1-click Export to Google Sites, Classroom, or GitHub Pages |
+| `deploy-guide.md` | Participants | Share via 1-click Export to Google Sites, Classroom, GitHub Pages, `github.dev`, or Cloudflare Pages |
+| `agent-guide.md` | Advanced / Coding Agents | Playbook for Claude Code, Codex, Gemini CLI, and Cursor (kickoff interview, offline/safety guardrails, starter `AGENTS.md`, `gh` Pages deploy) |
+| `llms.txt` | Coding Agents & Tools | Machine-readable index of Hawaiʻi Code AI-Thon guides and prompts |
 | `SCREENSHOT-PLAN.md` | Browser Agent | Shot list & UI verification checklist for late-2026 screenshots |
 | `ANIMATION-BRIEF.md` | Animation Agent | 60-second hype/explainer animation storyboard & visual spec |
 | `SOURCE-MAP.md` | Reference | Provenance of all workshop materials |

@@ -240,6 +240,7 @@
   .node.green { --accent: #34a853; }
   .node.teal  { --accent: #2dd4bf; }
   .node.coral { --accent: #ea4335; }
+  .node.purple { --accent: #b39ddb; }
 
   /* Start Here glow */
   @keyframes startGlow {
@@ -352,13 +353,13 @@
   }
 
   .support-row {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     width: 100%;
     max-width: 720px;
   }
-  .support-row a.node { flex: 1; min-width: 0; }
+  .support-row a.node { min-width: 0; }
 
   /* === LEGEND (compact horizontal) === */
   .legend {
@@ -404,8 +405,7 @@
     }
 
     .support-row {
-      flex-direction: column;
-      align-items: center;
+      grid-template-columns: 1fr;
       gap: 10px;
       max-width: 320px;
     }
@@ -610,6 +610,11 @@
       <p>10 real developer terms you&rsquo;ve already been using: HTML, CSS, JS, deploy, iterate, and more.</p>
       <span class="time">10 terms</span>
     </a>
+    <a class="node purple support" href="gemini-guide.html#level-up">
+      <h3>Level Up &amp; Agent Track</h3>
+      <p>GitHub browser IDE (<code>.</code> key), JSON/URL state, API-key safety, and <code>agent-guide.md</code> for coding agents.</p>
+      <span class="time">Optional fast lane</span>
+    </a>
   </div>
 
   <!-- LEGEND -->
@@ -633,6 +638,10 @@
     <div class="legend-item">
       <div class="legend-swatch" style="background:#ea4335;"></div>
       <span class="legend-label">Help</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#b39ddb;"></div>
+      <span class="legend-label">Level Up / Agent</span>
     </div>
   </div>
 

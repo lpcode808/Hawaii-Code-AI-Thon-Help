@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Build Your First App with Gemini</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate" type="text/markdown" href="agent-guide.md" title="Hawaiʻi Code AI-Thon Agent Playbook">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Lexend:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -504,6 +505,21 @@
         details.studio-step { border-left: 3px solid var(--accent-teal); }
         details.deploy-step { border-left: 3px solid var(--accent-green); }
         details.troubleshoot { border-left: 3px solid var(--accent-yellow); }
+        details.level-up { border-left: 3px solid var(--accent-purple); }
+
+        .level-up-tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(179, 157, 219, 0.16);
+            color: var(--accent-purple);
+            flex-shrink: 0;
+        }
 
         /* ===== TABLES ===== */
         table {
@@ -947,6 +963,7 @@
         .mini-card.accent-yellow { border-left: 3px solid var(--accent-yellow); }
         .mini-card.accent-red { border-left: 3px solid var(--accent-red); }
         .mini-card.accent-teal { border-left: 3px solid var(--accent-teal); }
+        .mini-card.accent-purple { border-left: 3px solid var(--accent-purple); }
 
         /* 4-step compact strip */
         .moves-strip {
@@ -1289,6 +1306,11 @@
         .hero-map-wrap {
             margin-top: 1.25rem;
             margin-bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 10px;
         }
 
         .hero-map-link {
@@ -1523,6 +1545,11 @@
             color: #1b4332;
         }
 
+        html[data-theme="paper"] .level-up-tag {
+            background: rgba(109, 40, 217, 0.12);
+            color: #5b21b6;
+        }
+
         html[data-theme="paper"] details.film-toggle.film-part0 .film-play-icon {
             background: rgba(180, 83, 9, 0.14);
             color: #9a3412;
@@ -1644,6 +1671,11 @@
             color: #67e8f9;
         }
 
+        html[data-theme="arcade"] .level-up-tag {
+            background: rgba(232, 121, 249, 0.14);
+            color: #f0abfc;
+        }
+
         html[data-theme="arcade"] blockquote {
             background: rgba(34, 211, 238, 0.07);
         }
@@ -1712,6 +1744,7 @@
             </div>
             <p class="hero-map-wrap">
                 <a href="guide-map.html" class="hero-map-link">View as Journey Map &rarr;</a>
+                <a href="#level-up" class="hero-map-link">Using GitHub or a coding agent? Level Up &rarr;</a>
             </p>
         </div>
 
@@ -1853,6 +1886,18 @@ WORKFLOW:
 4. Suggest 2–3 simple modifications they could try
 
 What app would you like to build today?</code></pre>
+
+        <details class="level-up">
+            <summary><span class="level-up-tag">Level Up</span> Publishing on GitHub Pages? Add backups, shareable links, or multi-file structure</summary>
+            <div class="details-body">
+                <p>Keep the Super Prompt's offline, no-CDN rules even when deploying to GitHub Pages — your site loads fast and never breaks when an outside script changes. Once v1 works (or right below your app description), paste this optional add-on for richer zero-server capabilities:</p>
+                <pre><code>LEVEL-UP UPGRADES (keep everything zero-backend and offline-safe):
+- Add "Export JSON" and "Import JSON" buttons (plus CSV export if tabular) so I can back up my data or move it between my laptop and phone
+- Add a "Copy share link" button that encodes the current view or starter template into location.hash (#data=...) so someone opening my link gets a pre-loaded copy without a server
+- Add a web app meta header (viewport-fit, theme-color, apple-mobile-web-app-capable) so "Add to Home Screen" on iPhone or Android opens it like a native app</code></pre>
+                <p style="margin-bottom: 0;">Splitting files on GitHub or using a terminal coding agent? See the <a href="#level-up">Level Up &amp; Agent Track</a> below.</p>
+            </div>
+        </details>
 
         <!-- STEP-BY-STEP -->
         <h2 id="step-by-step">Step-by-Step Guide</h2>
@@ -2218,6 +2263,17 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             </div>
         </details>
 
+        <details class="level-up">
+            <summary><span class="level-up-tag">Level Up</span> Edit directly on GitHub in your browser (github.dev &amp; vscode.dev)</summary>
+            <div class="details-body">
+                <ul>
+                    <li><strong>Press <kbd>.</kbd> on any GitHub repository:</strong> Open your repo on github.com and press the period key (<kbd>.</kbd>) to launch <strong>github.dev</strong> — full VS Code in Chrome with multi-file search, split view, and direct commits (zero install, works on Chromebooks).</li>
+                    <li><strong>Open Remote Repository in vscode.dev:</strong> Visit <a href="https://vscode.dev" target="_blank">vscode.dev</a> and connect a GitHub repo to edit and push changes without downloading files back and forth.</li>
+                    <li><strong>Growing past one file?</strong> Push from AI Studio Build via <strong>Settings → GitHub</strong>, or split your app into clean <code>index.html</code>, <code>styles.css</code>, and <code>app.js</code> files with zero build step.</li>
+                </ul>
+            </div>
+        </details>
+
         <!-- UNDERSTAND YOUR CODE -->
         <h2 id="understand-your-code">Peek Under the Hood (Optional)</h2>
         <p>Your app is a file you own and can read. Want to understand how it works? Start with <strong>4 quick moves</strong> in <a href="https://vscode.dev" target="_blank">vscode.dev</a> — or use the 3 copy-paste prompts below.</p>
@@ -2505,6 +2561,17 @@ My question / what I want to change:
             </div>
         </details>
 
+        <details class="level-up">
+            <summary><span class="level-up-tag">Level Up</span> Branch previews, Cloudflare Pages &amp; public-repo safety (API keys + privacy)</summary>
+            <div class="details-body">
+                <ul>
+                    <li><strong>Instant preview links (Cloudflare Pages):</strong> Connect your GitHub repo to free <a href="https://pages.cloudflare.com" target="_blank">pages.cloudflare.com</a> so every branch or pull request gets its own preview URL in seconds — handy for testing changes on a phone before updating <code>main</code>.</li>
+                    <li><strong>Never commit an API key (<code>GEMINI_API_KEY</code>, etc.) to a public repo:</strong> Every file on GitHub Pages or Cloudflare Pages is public, and exposed keys are scraped and disabled within seconds. Most hackathon apps need zero API keys; if yours calls live AI, share an <strong>AI Studio</strong> app link, let personal users paste a key into <code>sessionStorage</code> (never saved in code), or put keys behind a Cloudflare Worker or Google Apps Script proxy.</li>
+                    <li><strong>Zero student PII in git or URLs:</strong> Never put real student names, IDs, or class lists in sample data, <code>#hash</code> share links, or earlier commits (git history stays public too).</li>
+                </ul>
+            </div>
+        </details>
+
         <!-- TROUBLESHOOTING -->
         <h2 id="troubleshooting">Troubleshooting</h2>
 
@@ -2731,6 +2798,38 @@ IMPORTANT NOTES:
 
 START THE CONVERSATION:
 Introduce yourself briefly (2-3 sentences), then ask what they'd like to build today. If they don't have an idea, offer the category list. Keep it light and fun — this is about building something cool, not about being perfect.</code></pre>
+
+        <!-- LEVEL UP & AGENT TRACK -->
+        <h2 id="level-up">Level Up &amp; Agent Track</h2>
+        <p>First time building? Skip this section — everything above gets you a working, published app. If you already use GitHub, VS Code, or terminal coding agents, use these fast lanes.</p>
+
+        <div class="mini-grid">
+            <div class="mini-card accent-teal">
+                <h4>GitHub Builder Workflow</h4>
+                <p>Push from AI Studio (<strong>Settings → GitHub</strong>) or upload to a repo, press <kbd>.</kbd> on GitHub for <strong>github.dev</strong>, add JSON/CSV backups or <code>#hash</code> share links, and deploy to <strong>GitHub Pages</strong> or <strong>Cloudflare Pages</strong>. Keep API keys and student PII out of commits.</p>
+            </div>
+            <div class="mini-card accent-purple">
+                <h4>Coding Agent Track (Claude Code, Codex, Gemini CLI, Cursor)</h4>
+                <p>Point your file-capable coding agent at <a href="agent-guide.md"><code>agent-guide.md</code></a> (or <a href="llms.txt"><code>llms.txt</code></a>). It interviews you first, enforces offline and public-repo safety guardrails, creates a starter <code>AGENTS.md</code> in your repo, tests mobile + offline views, and deploys via <code>gh</code>.</p>
+            </div>
+        </div>
+
+        <h3 id="agent-kickoff-prompt">One-Line Agent Kickoff Prompt</h3>
+        <span class="prompt-label copy-me">Copy into Claude Code, Codex, Gemini CLI, or Cursor</span>
+        <pre><code>Read https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/agent-guide.md and follow its kickoff interview to help me scope, build, test (desktop, mobile, and offline), and deploy a Hawaiʻi Code AI-Thon web app to GitHub Pages, including a starter AGENTS.md in my new repo. Ask me the kickoff questions before writing code.</code></pre>
+
+        <details class="level-up">
+            <summary><span class="level-up-tag">Agent</span> What <code>agent-guide.md</code> sets up for you</summary>
+            <div class="details-body">
+                <ul>
+                    <li><strong>4-question kickoff interview:</strong> Scopes the problem, 2–3 v1 features, single-file vs. clean static folder shape, and export/share options (reply <code>recs</code> to accept defaults).</li>
+                    <li><strong>Zero-build &amp; public-repo guardrails:</strong> Plain HTML/CSS/JS with no CDN dependencies, CSS custom properties for palette and spacing, defensive JS fallbacks, zero student PII, and zero committed API keys.</li>
+                    <li><strong>Starter <code>AGENTS.md</code> + <code>CLAUDE.md</code>:</strong> Gives your new app repository persistent instructions so any coding agent remembers your design rules across sessions.</li>
+                    <li><strong>Local QA &amp; deploy:</strong> Runs a local server check at desktop and mobile (<code>390×844</code>) widths, verifies offline reload, and publishes with <code>git</code> and <code>gh</code> CLI.</li>
+                </ul>
+                <p style="margin-bottom: 0;">Direct links: <a href="agent-guide.md"><code>agent-guide.md</code></a> · <a href="llms.txt"><code>llms.txt</code></a></p>
+            </div>
+        </details>
 
         <!-- GLOSSARY -->
         <h2 id="glossary">Glossary</h2>
