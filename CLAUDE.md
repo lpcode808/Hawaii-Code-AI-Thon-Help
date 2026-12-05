@@ -76,7 +76,7 @@ Single-file HTML, no build step, GitHub Pages-ready.
 7. `#iteration-tips` — Reroll vs. Translate, Two Moves Past Prompting (AI interviews you / Point, don't describe), Test with a real person, prompt templates
 8. `#understand-your-code` — 4 quick file moves (Find it / Predict / Break it / Reflect), Gemini Notebook tip, and 3 full prompts
 9. `#share-your-app` — 1-click Export to Google Sites, Share to Classroom, manual Sites embed, GitHub Pages, direct file
-10. `#troubleshooting` — "If It Goes Sideways" 4-card quick rescue grid + 8 expandable fixes
+10. `#troubleshooting` — "If It Goes Sideways" 4-card quick rescue grid + 9 expandable fixes
 11. `#ai-workshop-coach` — self-contained 5-phase coaching prompt for any AI chat
 12. `#glossary` — 10 terms, 2-column card grid
 13. Footer — "View as Journey Map →" link to `guide-map.html`
