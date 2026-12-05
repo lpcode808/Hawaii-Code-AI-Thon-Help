@@ -1,0 +1,2772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the Films: How Two HTML Pages Render 60-Second Videos</title>
+<meta name="description" content="Peel back the layers, design choices, stateless renderAt(t) math, glass-shatter geometry, and Web Audio synthesis behind the Hawaiʻi Code AI-Thon films.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function() {
+  try {
+    var saved = localStorage.getItem('codeaithon-theme');
+    if (saved === 'paper') document.documentElement.setAttribute('data-theme', 'paper');
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --bg: #0b1020;
+    --surface: #131b31;
+    --surface-2: #19233f;
+    --border: #273659;
+    --ink: #f2efe9;
+    --muted: #9eb0cc;
+    --gold: #fbbc04;
+    --teal: #5cb8b2;
+    --blue: #4f8ff7;
+    --green: #34a853;
+    --coral: #ea4335;
+    --font-ui: 'Sora', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --fs-h2: clamp(1.45rem, 2.4vw, 1.85rem);
+    --fs-body: 1rem;
+    --fs-sm: 0.84rem;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-theme="paper"] {
+    --bg: #f7f2e8;
+    --surface: #fffcf6;
+    --surface-2: #efe7d8;
+    --border: #d5c7b2;
+    --ink: #1c1917;
+    --muted: #575047;
+    --gold: #b45309;
+    --teal: #0f766e;
+    --blue: #1d4ed8;
+    --green: #15803d;
+    --coral: #b91c1c;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  code, pre, .mono, .tc {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== HEADER ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(11, 16, 32, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+  }
+  .topbar.scrolled { border-bottom-color: var(--border); }
+  html[data-theme="paper"] .topbar { background: rgba(247, 242, 232, 0.9); }
+
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .back-link {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .back-link:hover { color: var(--ink); text-decoration: none; }
+
+  .brand-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 160ms var(--ease);
+  }
+  .nav-links a:hover { color: var(--ink); text-decoration: none; }
+
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .header-tools .seg-group {
+    flex-wrap: nowrap;
+    border-radius: 999px;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn[aria-pressed="true"],
+  .seg-btn[aria-checked="true"],
+  .seg-btn.active {
+    background: var(--gold);
+    color: #0b1020;
+  }
+  html[data-theme="paper"] .seg-btn[aria-pressed="true"],
+  html[data-theme="paper"] .seg-btn[aria-checked="true"],
+  html[data-theme="paper"] .seg-btn.active {
+    color: #fffcf6;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .icon-btn:hover { border-color: var(--gold); color: var(--ink); }
+
+  /* ===== LAYOUT ===== */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 24px 88px;
+  }
+
+  section {
+    padding-top: 56px;
+    margin-top: 56px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 72px;
+  }
+  section.opening {
+    padding-top: 8px;
+    margin-top: 0;
+    border-top: none;
+  }
+
+  h1 {
+    margin: 0 auto 12px;
+    max-width: 820px;
+    text-align: center;
+    font-size: clamp(2.3rem, 5.2vw, 3.85rem);
+    font-weight: 800;
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+  }
+
+  .hero-sub {
+    margin: 0 auto 28px;
+    max-width: 62ch;
+    text-align: center;
+    color: var(--muted);
+    font-size: var(--fs-body);
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: var(--fs-h2);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: var(--fs-body);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0 0 16px;
+    max-width: 65ch;
+    font-size: var(--fs-body);
+  }
+
+  ul, ol {
+    margin: 0 0 18px;
+    padding-left: 1.35rem;
+    max-width: 65ch;
+    font-size: var(--fs-body);
+  }
+  li { margin-bottom: 6px; }
+
+  .lead-note { color: var(--muted); }
+
+  .term {
+    border-bottom: 1px dotted var(--teal);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .term:hover, .term:focus-visible { color: var(--teal); text-decoration: none; }
+
+  /* ===== STAGE WORKBENCH ===== */
+  .stage-shell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .toolbar-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .play-btn {
+    appearance: none;
+    border: none;
+    background: var(--gold);
+    color: #0b1020;
+    font-family: var(--font-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+  }
+  .play-btn:hover { opacity: 0.9; }
+  html[data-theme="paper"] .play-btn { color: #fffcf6; }
+
+  .step-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .step-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease);
+  }
+  .step-btn + .step-btn { border-left: 1px solid var(--border); }
+  .step-btn:hover { background: var(--surface-2); }
+
+  .tc {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .switch-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: color 150ms var(--ease), background-color 150ms var(--ease);
+  }
+  .switch-row:hover { color: var(--ink); }
+  .switch-row input {
+    accent-color: var(--teal);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+  .switch-row.is-on { color: var(--teal); }
+
+  .viewport-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0e1324;
+    overflow: hidden;
+  }
+
+  #stage-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #fallback-video {
+    display: none;
+    width: 100%;
+    height: 100%;
+    background: #000;
+  }
+  .viewport-box.video-fallback #stage-canvas,
+  .viewport-box.video-fallback #xray-overlay { display: none; }
+  .viewport-box.video-fallback #fallback-video { display: block; }
+
+  #xray-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+  }
+  .viewport-box.xray-on #xray-overlay { display: block; }
+
+  /* 3D Exploded Layer View */
+  #layers-3d {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #16213e 0%, #090d1a 100%);
+    perspective: 1400px;
+    overflow: hidden;
+  }
+  .viewport-box.layers-on #stage-canvas,
+  .viewport-box.layers-on #xray-overlay { display: none; }
+  .viewport-box.layers-on #layers-3d { display: flex; }
+
+  .layers-stack {
+    position: relative;
+    width: 58%;
+    aspect-ratio: 16 / 9;
+    transform-style: preserve-3d;
+    transform: rotateX(13deg) rotateY(-22deg);
+    transition: transform 240ms var(--ease);
+  }
+
+  .layer-plane {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    border: 1.5px solid rgba(92, 184, 178, 0.45);
+    background: rgba(11, 16, 32, 0.22);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 220ms var(--ease), opacity 180ms var(--ease), border-color 180ms var(--ease);
+    transform: translateZ(var(--z, 0px));
+    overflow: hidden;
+  }
+  .layer-plane canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .layer-plane.dimmed { opacity: 0.14; }
+  .layer-plane.solo {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold), 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+  .layer-tag {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(11, 16, 32, 0.82);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+  }
+
+  .layer-bar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .layer-bar.visible { display: flex; }
+
+  .qa-strip {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(92, 184, 178, 0.1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--teal);
+  }
+  .qa-strip.visible { display: flex; }
+
+  /* Multi-track score */
+  .score-box {
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 14px;
+    background: var(--surface);
+  }
+  .score-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  #score-canvas {
+    display: block;
+    width: 100%;
+    height: 158px;
+    cursor: pointer;
+    border-radius: 8px;
+    touch-action: none;
+  }
+
+  .status-banner {
+    display: none;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(251, 188, 4, 0.1);
+    color: var(--ink);
+    font-size: var(--fs-sm);
+  }
+  .status-banner.visible { display: block; }
+
+  /* ===== EDITORIAL & LABS ===== */
+  .split-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0;
+  }
+  .split-2 > *, .lab-grid > * { min-width: 0; max-width: 100%; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+
+  .lab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin: 22px 0;
+  }
+
+  .lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    margin-bottom: 16px;
+  }
+
+  .slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .slider-wrap input[type="range"] {
+    accent-color: var(--gold);
+    width: 170px;
+    cursor: pointer;
+  }
+  .slider-val {
+    font-family: var(--font-mono);
+    color: var(--teal);
+    font-weight: 600;
+    min-width: 4.5em;
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .lab canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0e1324;
+  }
+
+  pre.code-block {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #090d1a;
+    color: #d9e2f2;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    position: relative;
+  }
+  html[data-theme="paper"] pre.code-block {
+    background: #efe7d8;
+    color: #1c1917;
+  }
+
+  .trace-val { color: var(--teal); font-weight: 600; }
+
+  .commit-meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--teal);
+    margin-bottom: 10px;
+  }
+
+  .action-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .action-btn:hover { border-color: var(--gold); }
+  .action-btn.copied {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+  }
+
+  .prompt-shell {
+    position: relative;
+    margin-top: 16px;
+  }
+  .prompt-shell .copy-prompt-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+  }
+  .prompt-shell pre.code-block {
+    padding-right: 92px;
+  }
+
+  /* Glossary */
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .glossary-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: border-color 200ms var(--ease);
+  }
+  .glossary-item.flash { border-color: var(--gold); }
+  .glossary-term {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .glossary-def {
+    margin: 0;
+    font-size: var(--fs-body);
+    color: var(--muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(5, 8, 18, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .shortcut-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .shortcut-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .shortcut-list li:last-child { border-bottom: none; }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  .helper-frame {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    border: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .split-2, .lab-grid, .glossary-grid { grid-template-columns: 1fr; }
+    .layers-stack { width: 82%; }
+  }
+
+  @media (max-width: 600px) {
+    .topbar-inner { padding: 10px 12px; gap: 8px; }
+    .brand-group { gap: 8px; }
+    .brand-title { font-size: var(--fs-body); }
+    .header-tools { gap: 6px; }
+    .header-tools .seg-btn { padding: 4px 8px; }
+    .icon-btn { min-width: 30px; height: 30px; padding: 0 8px; }
+    .wrap { padding: 20px 14px 64px; }
+    .stage-toolbar, .score-box, .panel, .lab { padding: 12px 14px; }
+    .wrap .seg-btn { padding: 5px 10px; white-space: normal; text-align: center; }
+    .tc { white-space: normal; }
+    .slider-wrap { flex-wrap: wrap; }
+    .slider-wrap input[type="range"] { width: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="back-link" href="gemini-guide.html">&larr; Guide</a>
+      <span class="brand-title">Inside the Films</span>
+    </div>
+    <nav class="nav-links" aria-label="Page sections">
+      <a href="#stage">Stage</a>
+      <a href="#story">Story</a>
+      <a href="#engine">Engine</a>
+      <a href="#shatter">Shatter</a>
+      <a href="#sound">Sound</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+    <div class="header-tools">
+      <div class="seg-group" role="group" aria-label="Color theme">
+        <button type="button" class="seg-btn active" id="theme-dark" aria-pressed="true">Dark</button>
+        <button type="button" class="seg-btn" id="theme-paper" aria-pressed="false">Paper</button>
+      </div>
+      <button type="button" class="icon-btn" id="help-open" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="opening" id="stage">
+    <h1>How Two Web Pages Pretend to Be Movies</h1>
+    <p class="hero-sub">Neither film came from a video editor: each HTML file draws 1,800 frames from a clock <code>t</code> and synthesizes its own soundtrack.</p>
+
+    <div class="stage-shell">
+      <div class="stage-toolbar">
+        <div class="toolbar-cluster">
+          <div class="seg-group" role="group" aria-label="Choose film">
+            <button type="button" class="seg-btn active" data-film="prequel" aria-pressed="true">Part 0: Why make things (60s)</button>
+            <button type="button" class="seg-btn" data-film="intro" aria-pressed="false">Part 1: How it works (60.5s)</button>
+          </div>
+        </div>
+        <div class="toolbar-cluster">
+          <button type="button" class="play-btn" id="play-btn">Play</button>
+          <div class="step-group">
+            <button type="button" class="step-btn" id="step-back" aria-label="Step back one frame">-1f</button>
+            <button type="button" class="step-btn" id="step-fwd" aria-label="Step forward one frame">+1f</button>
+          </div>
+          <span class="tc" id="tc-readout">00:19.79 · Frame 0594 / 1800</span>
+        </div>
+        <div class="toolbar-cluster">
+          <label class="switch-row is-on" id="sw-sound"><input type="checkbox" id="chk-sound" checked>Sound</label>
+          <label class="switch-row" id="sw-xray"><input type="checkbox" id="chk-xray">X-ray QA</label>
+          <label class="switch-row" id="sw-explode"><input type="checkbox" id="chk-explode">Explode layers</label>
+        </div>
+      </div>
+
+      <div class="viewport-box" id="viewport-box">
+        <canvas id="stage-canvas" width="1920" height="1080" aria-label="Live rendered frame from the selected film"></canvas>
+        <svg id="xray-overlay" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="layers-3d" aria-label="Six separated drawing layers">
+          <div class="layers-stack" id="layers-stack"></div>
+        </div>
+        <video id="fallback-video" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="qa-strip" id="qa-strip" aria-live="polite">
+        <span id="qa-summary">X-ray QA: ready</span>
+        <span id="qa-rule">Auditorium rule: every static label >= 28px at 1080p</span>
+      </div>
+
+      <div class="layer-bar" id="layer-bar">
+        <div class="seg-group" id="layer-pills" role="group" aria-label="Solo a drawing layer"></div>
+        <span class="tc" id="layer-hint">Click any plane or button to solo that drawing function</span>
+      </div>
+
+      <div class="score-box">
+        <div class="score-head">
+          <span id="scene-readout">Chapter: The middle got cheap</span>
+          <span id="hover-readout">Click or drag anywhere on the score to scrub t</span>
+        </div>
+        <canvas id="score-canvas" width="1080" height="158" aria-label="Multi-track timeline and audio cue score"></canvas>
+      </div>
+
+      <div class="status-banner" id="status-banner"></div>
+    </div>
+  </section>
+
+  <section id="story">
+    <h2>Why one video split into two, and what got cut along the way</h2>
+    <p>Part 1 started as an 8-beat kickoff film for people who had already signed up to build. Once Justin tested it against the educator pitch from Kamehameha Schools EdTech 2026, a single 60-second video could not carry both arguments: persuading skeptical teachers why coding shifted, and walking beginners step by step through Gemini Canvas. So the project split into Part 0 (persuade) and Part 1 (how it works).</p>
+    <p>Across seven commits in two days, every change answered a specific note: cut clichés like a record scratch, replace generic placeholder people with real Hawaiʻi non-PII everyday apps, make the music stall when syntax errors pile up, and lock every transition onto musical bar lines.</p>
+
+    <div class="lab">
+      <div class="lab-controls">
+        <div class="seg-group" id="commit-tabs" role="group" aria-label="Commit history steps">
+          <button type="button" class="seg-btn active" data-commit="0" aria-pressed="true">1. 4866c01</button>
+          <button type="button" class="seg-btn" data-commit="1" aria-pressed="false">2. 1f97a60</button>
+          <button type="button" class="seg-btn" data-commit="2" aria-pressed="false">3. 3f0a5b7</button>
+          <button type="button" class="seg-btn" data-commit="3" aria-pressed="false">4. f3376f1</button>
+          <button type="button" class="seg-btn" data-commit="4" aria-pressed="false">5. 0072704</button>
+          <button type="button" class="seg-btn" data-commit="5" aria-pressed="false">6. 09f9a9e</button>
+          <button type="button" class="seg-btn" data-commit="6" aria-pressed="false">7. ce6c2ad</button>
+        </div>
+        <button type="button" class="action-btn" id="jump-commit-beat">Jump stage to this beat</button>
+      </div>
+      <div class="commit-meta" id="commit-meta"></div>
+      <div class="split-2" style="margin: 0;">
+        <div class="panel">
+          <h3>What felt off</h3>
+          <p id="commit-problem" style="margin-bottom: 0;"></p>
+        </div>
+        <div class="panel">
+          <h3>What changed in code and audio</h3>
+          <p id="commit-fix" style="margin-bottom: 0;"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="panel">
+        <h3>Kept on screen</h3>
+        <ul>
+          <li>Real JavaScript quirk: <code>'$' + (50 / 3)</code> really prints <code>$16.666666666666668</code> with zero syntax errors.</li>
+          <li>Everyday examples with zero student PII: tip splitter, habit tracker, homework tracker, and a local lunch picker (Saimin, Poke, Musubi).</li>
+          <li>Guide themes carried directly into the story: Paper Press cream for the old hand-coded workflow, Studio navy for the new AI-assisted workflow.</li>
+          <li>Strict <a class="term" href="#g-qa-floor" data-term="qa-floor">28px minimum font height</a> at 1080p so the back row of a school cafeteria can still read every caption muted.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Left on the cutting-room floor</h3>
+        <ul>
+          <li>No generative video pixels: text stays crisp as vectors at any screen size and every word can be edited in one JS line.</li>
+          <li>No record-scratch sound effect: replaced by eight progressive tape stalls and a <a class="term" href="#g-biquad" data-term="biquad">biquad low-pass filter</a> darkening with each syntax error.</li>
+          <li>No student names, floppy-disk icons, or terminal windows in the main onboarding story.</li>
+          <li>No suspense cue before the ukulele: moving both Part 0 cues into E major made the shatter feel like a lift rather than two unrelated songs colliding.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="engine">
+    <h2>One question per frame: what time is it?</h2>
+    <p>Most interactive animations store position and velocity and update them inside <code>requestAnimationFrame</code>. These two films store nothing between frames. Every visual is a <a class="term" href="#g-pure-function" data-term="pure-function">pure function</a> <code>renderAt(t)</code>: hand it <code>t = 19.79</code> and it computes every <a class="term" href="#g-easing" data-term="easing">cubic Bezier easing</a> curve, opacity, typed character, and glass shard directly from constants.</p>
+    <p>Because nothing depends on the previous frame, the player can jump backward to chapter 3, scrub frame by frame, map timestamps with <a class="term" href="#g-seg-lerp" data-term="seg-lerp"><code>seg()</code> and <code>lerp()</code></a>, or split 1,800 frames across three parallel browser workers in <a href="#pipeline"><code>promo/video.mjs</code></a> without losing sync.</p>
+
+    <div class="lab">
+      <h3>Easing and normalized time: <code>seg(t, a, b)</code> and <code>lerp(x0, x1, k)</code></h3>
+      <div class="lab-controls">
+        <div class="seg-group" id="ease-tabs" role="group" aria-label="Easing curve">
+          <button type="button" class="seg-btn active" data-ease="ease" aria-pressed="true">ease (snappy)</button>
+          <button type="button" class="seg-btn" data-ease="inOut" aria-pressed="false">inOut</button>
+          <button type="button" class="seg-btn" data-ease="back" aria-pressed="false">back (overshoot)</button>
+          <button type="button" class="seg-btn" data-ease="linear" aria-pressed="false">linear</button>
+        </div>
+        <div class="toolbar-cluster">
+          <label class="slider-wrap">Time t <input type="range" id="ease-t" min="0" max="2.6" step="0.01" value="1.15"><span class="slider-val" id="ease-t-val">1.15s</span></label>
+          <label class="switch-row"><input type="checkbox" id="ease-loop">Auto-sweep</label>
+        </div>
+      </div>
+      <div class="lab-grid">
+        <canvas id="ease-canvas" width="620" height="300" aria-label="Easing curve plot and linear versus eased motion race"></canvas>
+        <pre class="code-block" id="ease-trace"></pre>
+      </div>
+    </div>
+
+    <div class="lab">
+      <h3>Part 0's three-box attention budget: <code>diaAt(t)</code> and the $50 tip bug</h3>
+      <div class="lab-controls">
+        <label class="slider-wrap">Diagram clock <input type="range" id="dia-t" min="6" max="32" step="0.05" value="16.0"><span class="slider-val" id="dia-t-val">16.00s</span></label>
+        <div class="seg-group" role="group" aria-label="Tip splitter state">
+          <button type="button" class="seg-btn active" id="tip-bug" aria-pressed="true">Before fix: '$' + (50 / 3)</button>
+          <button type="button" class="seg-btn" id="tip-fixed" aria-pressed="false">Fixed: cents add to $50</button>
+        </div>
+      </div>
+      <div class="lab-grid">
+        <canvas id="dia-canvas" width="660" height="310" aria-label="Interactive diagram width morph and tip splitter output"></canvas>
+        <div>
+          <p id="dia-note" class="lead-note"></p>
+          <pre class="code-block" id="dia-trace"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="shatter">
+    <h2>Freezing the old room onto falling polygon shards</h2>
+    <p>At <code>19.09s</code> in Part 0, the lo-fi tape winds down while a <a class="term" href="#g-seeded-prng" data-term="seeded-prng">seeded PRNG</a> web of radial cracks shoots across the old room. At <code>19.79s</code>, <code>frozen()</code> paints the Paper Press room once onto an offscreen 1920x1080 canvas, and <code>shards(u)</code> <a class="term" href="#g-clip-shards" data-term="clip-shards">clips that single screenshot</a> into polygon cells that fly outward and fall under quadratic gravity (<code>1300 * v * v</code>) over the Studio navy room underneath.</p>
+
+    <div class="lab">
+      <div class="lab-controls">
+        <div class="toolbar-cluster">
+          <button type="button" class="play-btn" id="shatter-play">Trigger shatter</button>
+          <button type="button" class="action-btn" id="shatter-slow">Slow-mo (0.25x)</button>
+        </div>
+        <div class="toolbar-cluster">
+          <label class="slider-wrap">Snap offset <input type="range" id="shatter-u" min="-0.35" max="1.15" step="0.01" value="0.18"><span class="slider-val" id="shatter-u-val">+0.18s</span></label>
+          <label class="switch-row"><input type="checkbox" id="shatter-mesh">Show shard mesh</label>
+        </div>
+      </div>
+      <div class="lab-grid">
+        <canvas id="shatter-canvas" width="680" height="382" aria-label="Interactive fourth-wall glass shatter simulation; click to move impact center"></canvas>
+        <div>
+          <p class="lead-note">Click anywhere on the canvas to move the crack impact origin <code>(cx, cy)</code>, or drag the offset slider backward to rewind flying glass back into a seamless web page.</p>
+          <pre class="code-block" id="shatter-trace"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sound">
+    <h2>Sound effects and 808 drums from the same data tables</h2>
+    <p>Every typed character in <code>TYPED</code>, every syntax error in <code>FAILS</code>, and every drum hit in <code>electroBeat()</code> generates an entry in <code>cues()</code>. Instead of dragging sound clips onto a timeline by hand, <a href="#pipeline"><code>promo/score.mjs</code></a> renders every cue inside an <a class="term" href="#g-offline-audio" data-term="offline-audio">OfflineAudioContext</a> at 44,100 Hz so every click, pop, and <a class="term" href="#g-k808" data-term="k808">808 thump</a> sits on the exact video frame that triggered it.</p>
+
+    <div class="lab">
+      <h3>Interactive Web Audio synth bench (ported from <code>promo/score.mjs</code>)</h3>
+      <div class="lab-controls">
+        <div class="seg-group" id="sfx-tabs" role="group" aria-label="Sound patch">
+          <button type="button" class="seg-btn active" data-sfx="tick" aria-pressed="true">tick</button>
+          <button type="button" class="seg-btn" data-sfx="pop" aria-pressed="false">pop</button>
+          <button type="button" class="seg-btn" data-sfx="bonk" aria-pressed="false">bonk</button>
+          <button type="button" class="seg-btn" data-sfx="shatter" aria-pressed="false">crack + shatter</button>
+          <button type="button" class="seg-btn" data-sfx="k808" aria-pressed="false">k808</button>
+          <button type="button" class="seg-btn" data-sfx="eclap" aria-pressed="false">eclap</button>
+          <button type="button" class="seg-btn" data-sfx="riser" aria-pressed="false">riser</button>
+          <button type="button" class="seg-btn" data-sfx="chime" aria-pressed="false">chime</button>
+        </div>
+        <button type="button" class="play-btn" id="sfx-trigger">Play sound</button>
+      </div>
+      <div class="lab-grid">
+        <canvas id="sfx-canvas" width="640" height="240" aria-label="Synthesized waveform and envelope for the selected sound effect"></canvas>
+        <pre class="code-block" id="sfx-recipe"></pre>
+      </div>
+    </div>
+
+    <div class="lab">
+      <h3>Why the lo-fi stalls never drift off the beat</h3>
+      <div class="lab-controls">
+        <div class="seg-group" role="group" aria-label="Stall algorithm comparison">
+          <button type="button" class="seg-btn" id="stall-naive" aria-pressed="false">Naive slowdown (drifts 0.5s)</button>
+          <button type="button" class="seg-btn active" id="stall-shadow" aria-pressed="true">Shadow pointer d.q (within 2.4ms)</button>
+        </div>
+        <button type="button" class="action-btn" id="stall-listen">Hear 4-bar stall pulse</button>
+      </div>
+      <div class="lab-grid">
+        <canvas id="stall-canvas" width="640" height="250" aria-label="Beat grid alignment and biquad low-pass cutoff across eight syntax error stalls"></canvas>
+        <div>
+          <p id="stall-note" class="lead-note"></p>
+          <pre class="code-block" id="stall-trace"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pipeline">
+    <h2>Packing fonts, audio, 1,800 frames, and QA into four scripts</h2>
+    <p>Each film is self-contained with zero network requests because a four-script Node pipeline injects <a class="term" href="#g-woff2" data-term="woff2">base64 WOFF2 fonts</a>, the QR bit-matrix, and a 128 kb/s MP3 straight into <code>/* @asset ... */</code> markers at the bottom of the HTML file before <a class="term" href="#g-headless-shot" data-term="headless-shot">shooting the MP4</a>.</p>
+
+    <div class="lab">
+      <div class="lab-controls">
+        <div class="seg-group" id="pipe-tabs" role="group" aria-label="Build pipeline stages">
+          <button type="button" class="seg-btn active" data-pipe="0" aria-pressed="true">1. build.mjs</button>
+          <button type="button" class="seg-btn" data-pipe="1" aria-pressed="false">2. score.mjs</button>
+          <button type="button" class="seg-btn" data-pipe="2" aria-pressed="false">3. video.mjs</button>
+          <button type="button" class="seg-btn" data-pipe="3" aria-pressed="false">4. check.mjs</button>
+        </div>
+        <span class="tc" id="pipe-cmd">node promo/build.mjs</span>
+      </div>
+      <div class="split-2" style="margin: 0;">
+        <div class="panel">
+          <h3>What it reads and runs</h3>
+          <p id="pipe-does" style="margin-bottom: 0;"></p>
+        </div>
+        <div class="panel">
+          <h3>What it writes and checks</h3>
+          <p id="pipe-out" style="margin-bottom: 0;"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="panel">
+        <h3>Where code-drawn video wins</h3>
+        <ul>
+          <li>Text renders as crisp vectors at 1080p, 4K, or on an iPhone screen.</li>
+          <li>Changing a number or caption updates both visuals and audio cues from one table.</li>
+          <li>Every commit in git is readable, reversible plain text (~50 KB above the embedded asset block).</li>
+          <li>Plays offline directly from <a class="term" href="#g-offline-bundle" data-term="offline-bundle"><code>file://</code></a> on a projector laptop if venue Wi-Fi drops.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Where a timeline app wins (and what isn't checked yet)</h3>
+        <ul>
+          <li>A timeline app makes timing live voiceover by ear and hand-animating organic paths much faster.</li>
+          <li><strong>Unchecked by ear:</strong> audio mix levels were verified by measurement (about <a class="term" href="#g-lufs" data-term="lufs">-16 LUFS</a> integrated, peak rounding at -1.5 dBFS via <a class="term" href="#g-soft-clipper" data-term="soft-clipper"><code>tanh</code></a>), not by listening through real room speakers.</li>
+          <li><strong>Unchecked in a room:</strong> QR scan at projector distance, and frame rate on low-power Chromebooks or Safari.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="lab">
+      <h3>Make your own single-file HTML film in Gemini Canvas</h3>
+      <p class="lead-note">Want to generate a 45 to 60 second motion-graphics explainer for your own class or Hawaiʻi school project? Paste this prompt into Gemini with <strong>Canvas</strong> turned on, and swap in your topic:</p>
+      <div class="prompt-shell">
+        <button type="button" class="action-btn copy-prompt-btn" id="copy-film-prompt">Copy</button>
+        <pre class="code-block" id="film-prompt">Build a 45-second motion-graphics explainer as ONE self-contained HTML file using HTML5 Canvas (1920x1080 scaled cleanly to any screen) and Web Audio API for procedural sound effects.
+
+Rules:
+- Zero external libraries, Google Fonts, CDNs, or image URLs (works completely offline)
+- Write a pure renderAt(t) function that draws any timestamp t from 0 to 45 seconds so the scrubber, Play/Pause, Replay, and chapter jump keys (1-5) work seamlessly
+- Include a big Start button (sound begins on that click), Play/Pause, Replay, Mute, and a draggable timeline scrubber
+- Keep every visible label at least 28px at 1080p so it reads from the back of a classroom, with high contrast and snappy ease-out motion
+- Send the complete HTML file with no placeholders
+
+Topic: [your topic]
+Audience: [your students or colleagues]
+Done means: someone watching without coding background understands the core idea in under a minute.</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="glossary">
+    <h2>Plain-English glossary</h2>
+    <p class="lead-note">Click any dotted term earlier in this page to jump to its definition here.</p>
+    <div class="glossary-grid">
+      <div class="glossary-item" id="g-pure-function">
+        <div class="glossary-term">Pure function renderAt(t)</div>
+        <p class="glossary-def">A drawing function whose output depends only on the timestamp <code>t</code>, never on leftover variables from the previous frame. That makes scrubbing and parallel frame capture safe.</p>
+      </div>
+      <div class="glossary-item" id="g-easing">
+        <div class="glossary-term">Cubic Bezier easing</div>
+        <p class="glossary-def">A smooth acceleration curve solved mathematically with Newton-Raphson plus binary search fallback so panels snap fast and settle gently instead of stopping linearly like robots.</p>
+      </div>
+      <div class="glossary-item" id="g-seg-lerp">
+        <div class="glossary-term">seg(t, a, b) and lerp(x0, x1, k)</div>
+        <p class="glossary-def"><code>seg</code> turns a clock range <code>[a, b]</code> into a clamped <code>0..1</code> progress value; <code>lerp</code> blends linearly from start value <code>x0</code> to target <code>x1</code>.</p>
+      </div>
+      <div class="glossary-item" id="g-seeded-prng">
+        <div class="glossary-term">Seeded PRNG (Mulberry32)</div>
+        <p class="glossary-def">A deterministic random number generator fed a fixed seed (<code>20261123</code>) so noise textures and glass shard angles look organic yet come out identical every render.</p>
+      </div>
+      <div class="glossary-item" id="g-clip-shards">
+        <div class="glossary-term">Offscreen frozen() + clip()</div>
+        <p class="glossary-def">Drawing the Paper Press room once onto an offscreen canvas at the moment of impact, then painting it through 128 polygon clipping masks to fake breaking glass in 2D Canvas.</p>
+      </div>
+      <div class="glossary-item" id="g-offline-audio">
+        <div class="glossary-term">OfflineAudioContext</div>
+        <p class="glossary-def">The browser's built-in non-realtime audio engine used by <code>promo/score.mjs</code> to render every oscillator, noise burst, and stereo reverb buffer faster than realtime into a WAV/MP3.</p>
+      </div>
+      <div class="glossary-item" id="g-biquad">
+        <div class="glossary-term">Biquad low-pass filter</div>
+        <p class="glossary-def">A filter that lets bass pass while cutting high frequencies. Dropping its cutoff from 18 kHz down to 1 kHz makes the lo-fi track sound duller each time a syntax error hits.</p>
+      </div>
+      <div class="glossary-item" id="g-k808">
+        <div class="glossary-term">Tuned 808 kick</div>
+        <p class="glossary-def">A pure sine oscillator sweeping rapidly down from 3.2x pitch to the chord root (E1, B1, C#1, A1), gently driven through a <code>tanh</code> waveshaper so bass still speaks on laptop speakers.</p>
+      </div>
+      <div class="glossary-item" id="g-lufs">
+        <div class="glossary-term">LUFS and dBFS</div>
+        <p class="glossary-def">Loudness units relative to full scale (measured around -16 LUFS integrated) and peak ceiling in decibels below digital clipping (-1.5 dBFS after soft rounding).</p>
+      </div>
+      <div class="glossary-item" id="g-soft-clipper">
+        <div class="glossary-term">Soft clipper (tanh curve)</div>
+        <p class="glossary-def">A stateless curve that passes normal audio untouched up to 0.70 amplitude and gently bends peaks above it so they never exceed 0.84 (-1.5 dBFS) when music and SFX stack.</p>
+      </div>
+      <div class="glossary-item" id="g-woff2">
+        <div class="glossary-term">Base64 WOFF2 font subset</div>
+        <p class="glossary-def">Compact font files encoded as text inside <code>window.ASSETS.fonts</code> and loaded via <code>new FontFace(...)</code> so Sora, Plus Jakarta Sans, and JetBrains Mono render offline.</p>
+      </div>
+      <div class="glossary-item" id="g-qa-floor">
+        <div class="glossary-term">28px auditorium floor (QA)</div>
+        <p class="glossary-def">Every call to <code>text()</code> measures its transformed matrix size when <code>QA.on = true</code>; <code>check.mjs</code> fails any static on-screen text smaller than 28px at 1080p.</p>
+      </div>
+      <div class="glossary-item" id="g-headless-shot">
+        <div class="glossary-term">Headless Chromium + FFmpeg</div>
+        <p class="glossary-def">Three Chromium workers seek through 1,800 timestamps to export JPEG frames, which FFmpeg encodes with <code>-tune animation</code> and muxes with the WAV soundtrack into MP4.</p>
+      </div>
+      <div class="glossary-item" id="g-offline-bundle">
+        <div class="glossary-term">Single-file file:// bundle</div>
+        <p class="glossary-def">Because fonts, QR matrix, and audio live between <code>/* @asset */</code> markers inside the HTML, either film opens directly from a local folder with zero internet.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Built for the Hawaiʻi Code AI-Thon · <a href="gemini-guide.html">Return to Participant Guide</a> · <a href="prequel-animation.html">Part 0</a> · <a href="promo-animation.html">Part 1</a></span>
+    <span>Source scripts: <code>promo/README.md</code>, <code>promo/build.mjs</code>, <code>promo/score.mjs</code>, <code>promo/video.mjs</code>, <code>promo/check.mjs</code></span>
+  </footer>
+</main>
+
+<div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="help-title" style="margin: 0;">Keyboard Shortcuts</h3>
+      <button type="button" class="action-btn" id="help-close">Close</button>
+    </div>
+    <ul class="shortcut-list">
+      <li><span>Play or pause active film</span><span><kbd>Space</kbd> / <kbd>K</kbd></span></li>
+      <li><span>Step backward / forward 1 frame</span><span><kbd>,</kbd> / <kbd>.</kbd></span></li>
+      <li><span>Jump to chapter 1 to 8</span><span><kbd>1</kbd> .. <kbd>8</kbd></span></li>
+      <li><span>Toggle X-ray QA boxes</span><span><kbd>X</kbd></span></li>
+      <li><span>Toggle 3D Explode layers</span><span><kbd>E</kbd></span></li>
+      <li><span>Mute or unmute sound</span><span><kbd>M</kbd></span></li>
+      <li><span>Show shortcuts / Close dialog</span><span><kbd>?</kbd> / <kbd>Esc</kbd></span></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const FILMS = {
+    prequel: {
+      id: 'prequel',
+      src: 'prequel-animation.html?render=1',
+      video: 'assets/video/code-aithon-why-60s.mp4',
+      dur: 60.0,
+      defaultT: 19.79,
+      layers: [
+        '1. Backdrop + 808 glow',
+        '2. Hook & sticky notes',
+        '3. Three-box diagram',
+        '4. Moves & headings',
+        '5. Closing CTA & Peak',
+        '6. Glass cracks & shards'
+      ],
+      shortLayers: [
+        '1. Backdrop',
+        '2. Hook notes',
+        '3. Diagram',
+        '4. Headings',
+        '5. CTA & Peak',
+        '6. Glass shards'
+      ],
+      layerEval: `
+        window.__renderLayers = function(t, targets) {
+          t = Math.max(0, Math.min(DUR, t));
+          const P = t < T_SNAP ? PAPER : STUDIO;
+          const keep = ctx, qa = QA.on; QA.on = false;
+          const drawOne = (c, fn) => {
+            ctx = c.getContext('2d');
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+            ctx.globalAlpha = 1;
+            fn();
+          };
+          drawOne(targets[0], () => background(t, P));
+          drawOne(targets[1], () => sceneHook(t, P));
+          drawOne(targets[2], () => sceneDiagram(t, P));
+          drawOne(targets[3], () => { diagramWords(t, P); sceneTeach(t, P); scenePermit(t, P); });
+          drawOne(targets[4], () => { sceneCTA(t, P); peakLayer(t, P); });
+          drawOne(targets[5], () => {
+            if (t < T_SNAP) cracks(seg(t, CRACK.t0, CRACK.t1));
+            else if (t < T_SNAP + 1.5) shards(t - T_SNAP);
+          });
+          ctx = keep; QA.on = qa;
+        };
+      `
+    },
+    intro: {
+      id: 'intro',
+      src: 'promo-animation.html?render=1',
+      video: 'assets/video/code-aithon-60s.mp4',
+      dur: 60.5,
+      defaultT: 36.4,
+      layers: [
+        '1. Backdrop + 808 glow',
+        '2. Ocean horizon wave',
+        '3. Hook, mindset & card',
+        '4. Canvas + Homework app',
+        '5. Bento ideas & CTA',
+        '6. Step band & Peak'
+      ],
+      shortLayers: [
+        '1. Backdrop',
+        '2. Ocean wave',
+        '3. Hook & Frame',
+        '4. Workbench',
+        '5. Ideas & CTA',
+        '6. Step band'
+      ],
+      layerEval: `
+        window.__renderLayers = function(t, targets) {
+          t = Math.max(0, Math.min(DUR, t));
+          const keep = ctx, qa = QA.on; QA.on = false;
+          const drawOne = (c, fn) => {
+            ctx = c.getContext('2d');
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+            ctx.globalAlpha = 1;
+            fn();
+          };
+          drawOne(targets[0], () => background(t));
+          drawOne(targets[1], () => oceanWave(t));
+          drawOne(targets[2], () => { sceneHook(t); sceneMindset(t); sceneFrame(t); });
+          drawOne(targets[3], () => sceneWorkbench(t));
+          drawOne(targets[4], () => { sceneIdeas(t); sceneCTA(t); });
+          drawOne(targets[5], () => { stepBand(t); peakLayer(t); });
+          ctx = keep; QA.on = qa;
+        };
+      `
+    }
+  };
+
+  const state = {
+    film: 'prequel',
+    t: 19.79,
+    playing: false,
+    sound: true,
+    xray: false,
+    explode: false,
+    soloLayer: -1,
+    fallback: false,
+    frames: {},
+    audioBufs: {},
+    actx: null,
+    src: null,
+    gain: null,
+    playBase: 0,
+    playPerf0: 0,
+    audioOff: 0,
+    actx0: 0,
+    layerCanvases: []
+  };
+
+  const $ = id => document.getElementById(id);
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+  const stageCanvas = $('stage-canvas');
+  const stageCtx = stageCanvas.getContext('2d');
+  const scoreCanvas = $('score-canvas');
+  const scoreCtx = scoreCanvas.getContext('2d');
+
+  // ===== THEME =====
+  function applyTheme(theme, redraw = true) {
+    const isPaper = theme === 'paper';
+    if (isPaper) document.documentElement.setAttribute('data-theme', 'paper');
+    else document.documentElement.removeAttribute('data-theme');
+    $('theme-dark').setAttribute('aria-pressed', String(!isPaper));
+    $('theme-dark').classList.toggle('active', !isPaper);
+    $('theme-paper').setAttribute('aria-pressed', String(isPaper));
+    $('theme-paper').classList.toggle('active', isPaper);
+    try { localStorage.setItem('codeaithon-theme', isPaper ? 'paper' : 'studio'); } catch (e) {}
+    if (redraw) {
+      drawScore();
+      drawEaseLab();
+      drawDiaLab();
+      drawStallLab();
+    }
+  }
+  $('theme-dark').addEventListener('click', () => applyTheme('studio'));
+  $('theme-paper').addEventListener('click', () => applyTheme('paper'));
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'paper' ? 'paper' : 'studio', false);
+
+  window.addEventListener('scroll', () => {
+    $('topbar').classList.toggle('scrolled', window.scrollY > 10);
+  }, { passive: true });
+
+  // ===== HELPER IFRAMES & LIVE STAGE =====
+  function b64ToBytes(s) {
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function ensureHelper(id) {
+    if (state.frames[id]) return state.frames[id];
+    const cfg = FILMS[id];
+    const iframe = document.createElement('iframe');
+    iframe.className = 'helper-frame';
+    iframe.setAttribute('aria-hidden', 'true');
+    iframe.src = cfg.src;
+    document.body.appendChild(iframe);
+
+    const entry = { iframe, win: null, ready: false, cues: [], scenes: [], dur: cfg.dur, loading: true };
+    state.frames[id] = entry;
+
+    iframe.addEventListener('load', () => {
+      try {
+        const win = iframe.contentWindow;
+        const poll = () => {
+          try {
+            if (win && win.__ready && win.PROMO) {
+              win.eval(cfg.layerEval);
+              entry.win = win;
+              entry.ready = true;
+              entry.loading = false;
+              entry.dur = win.PROMO.DUR;
+              entry.scenes = win.PROMO.SCENES || [];
+              entry.cues = win.PROMO.cues ? win.PROMO.cues() : [];
+              decodeFilmAudio(id, win);
+              if (state.film === id) {
+                renderStage();
+                drawScore();
+              }
+              return;
+            }
+          } catch (err) {
+            activateFallback('Live layer inspection is unavailable over file:// browser security restrictions; showing the rendered MP4 instead.');
+            return;
+          }
+          setTimeout(poll, 40);
+        };
+        poll();
+      } catch (err) {
+        activateFallback('Live layer inspection requires serving over HTTP or GitHub Pages; showing the rendered MP4 instead.');
+      }
+    });
+    return entry;
+  }
+
+  async function decodeFilmAudio(id, win) {
+    if (state.audioBufs[id] || !win.ASSETS || !win.ASSETS.audio) return;
+    try {
+      const dec = new OfflineAudioContext(2, 44100, 44100);
+      state.audioBufs[id] = await dec.decodeAudioData(b64ToBytes(win.ASSETS.audio).buffer);
+      if (state.playing && state.film === id) startFilmAudio();
+    } catch (e) {}
+  }
+
+  function activateFallback(msg) {
+    state.fallback = true;
+    $('viewport-box').classList.add('video-fallback');
+    const vid = $('fallback-video');
+    vid.src = FILMS[state.film].video;
+    $('status-banner').textContent = msg;
+    $('status-banner').classList.add('visible');
+  }
+
+  function ensureAudioCtx() {
+    if (state.actx) return state.actx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    state.actx = new AC();
+    state.gain = state.actx.createGain();
+    state.gain.gain.value = state.sound ? 1 : 0;
+    state.gain.connect(state.actx.destination);
+    return state.actx;
+  }
+
+  function stopFilmAudio() {
+    if (state.src) {
+      try { state.src.stop(); } catch (e) {}
+      state.src.disconnect();
+      state.src = null;
+    }
+  }
+
+  function startFilmAudio() {
+    stopFilmAudio();
+    const buf = state.audioBufs[state.film];
+    if (!buf) return;
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+    if (ac.state === 'suspended') ac.resume();
+    if (state.gain) state.gain.gain.value = state.sound ? 1 : 0;
+    const off = clamp(state.t, 0, activeDur());
+    if (off >= activeDur() - 0.03) return;
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    src.connect(state.gain);
+    src.start(0, off);
+    state.src = src;
+    state.actx0 = ac.currentTime;
+    state.audioOff = off;
+  }
+
+  function activeEntry() {
+    return state.frames[state.film];
+  }
+  function activeDur() {
+    const e = activeEntry();
+    return e && e.dur ? e.dur : FILMS[state.film].dur;
+  }
+
+  function sceneForTime(entry, t) {
+    const list = entry && entry.scenes && entry.scenes.length ? entry.scenes : [];
+    for (let i = 0; i < list.length; i++) {
+      if (t >= list[i].t0 && t < list[i].t1) return list[i];
+    }
+    return list[list.length - 1] || { label: '' };
+  }
+
+  function fmtTc(t) {
+    const mm = String(Math.floor(t / 60)).padStart(2, '0');
+    const ss = (t % 60).toFixed(2).padStart(5, '0');
+    return mm + ':' + ss;
+  }
+
+  function buildLayerPlanes() {
+    const stack = $('layers-stack');
+    const pills = $('layer-pills');
+    stack.innerHTML = '';
+    pills.innerHTML = '';
+    state.layerCanvases = [];
+
+    const names = FILMS[state.film].layers;
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'seg-btn' + (state.soloLayer === -1 ? ' active' : '');
+    allBtn.textContent = 'All 6';
+    allBtn.setAttribute('aria-pressed', String(state.soloLayer === -1));
+    allBtn.addEventListener('click', () => setSoloLayer(-1));
+    pills.appendChild(allBtn);
+
+    names.forEach((label, idx) => {
+      const plane = document.createElement('div');
+      plane.className = 'layer-plane';
+      plane.style.setProperty('--z', ((idx - 2.5) * 44) + 'px');
+      const c = document.createElement('canvas');
+      c.width = 960;
+      c.height = 540;
+      const tag = document.createElement('span');
+      tag.className = 'layer-tag';
+      tag.textContent = label;
+      plane.appendChild(c);
+      plane.appendChild(tag);
+      plane.addEventListener('click', () => setSoloLayer(state.soloLayer === idx ? -1 : idx));
+      stack.appendChild(plane);
+      state.layerCanvases.push({ plane, canvas: c });
+
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'seg-btn' + (state.soloLayer === idx ? ' active' : '');
+      pill.textContent = (FILMS[state.film].shortLayers && FILMS[state.film].shortLayers[idx]) || label;
+      pill.title = label;
+      pill.setAttribute('aria-pressed', String(state.soloLayer === idx));
+      pill.addEventListener('click', () => setSoloLayer(state.soloLayer === idx ? -1 : idx));
+      pills.appendChild(pill);
+    });
+    updateSoloClasses();
+  }
+
+  function setSoloLayer(idx) {
+    state.soloLayer = idx;
+    updateSoloClasses();
+    const btns = $('layer-pills').querySelectorAll('button');
+    btns.forEach((b, i) => {
+      const active = (i === 0 && idx === -1) || (i - 1 === idx);
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function updateSoloClasses() {
+    state.layerCanvases.forEach((item, idx) => {
+      item.plane.classList.toggle('solo', state.soloLayer === idx);
+      item.plane.classList.toggle('dimmed', state.soloLayer !== -1 && state.soloLayer !== idx);
+    });
+  }
+
+  function renderStage() {
+    const entry = activeEntry();
+    const dur = activeDur();
+    const t = clamp(state.t, 0, dur);
+    const frameIdx = Math.round(t * 30);
+    const totalFrames = Math.round(dur * 30);
+    const sc = sceneForTime(entry, t);
+    $('tc-readout').textContent = `${fmtTc(t)} · Frame ${String(frameIdx).padStart(4, '0')} / ${totalFrames}`;
+    $('scene-readout').textContent = sc && sc.label ? `Chapter: ${sc.label}` : 'Loading film...';
+
+    if (state.fallback || !entry || !entry.ready || !entry.win) return;
+    const win = entry.win;
+
+    if (state.explode) {
+      if (state.layerCanvases.length !== 6) buildLayerPlanes();
+      const targets = state.layerCanvases.map(item => item.canvas);
+      win.__renderLayers(t, targets);
+    } else {
+      win.PROMO.QA.on = state.xray;
+      win.renderAt(t);
+      const srcCanvas = win.document.getElementById('c');
+      if (srcCanvas) {
+        stageCtx.clearRect(0, 0, 1920, 1080);
+        stageCtx.drawImage(srcCanvas, 0, 0);
+      }
+      if (state.xray) {
+        renderXray(win.PROMO.QA.items || []);
+      }
+      win.PROMO.QA.on = false;
+    }
+  }
+
+  function renderXray(items) {
+    const svg = $('xray-overlay');
+    let html = '';
+    let minStatic = Infinity;
+    let staticCount = 0;
+    let offCount = 0;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (it.alpha < 0.15) continue;
+      const w = Math.max(12, Math.abs(it.x1 - it.x0));
+      const h = Math.max(14, it.px * 1.08);
+      const x = Math.min(it.x0, it.x1);
+      const y = it.y - it.px * 0.86;
+      const off = x < -1 || (x + w) > 1921 || it.y < 0 || it.y > 1080;
+      if (!it.transit && it.alpha >= 0.6) {
+        staticCount++;
+        if (it.px < minStatic) minStatic = it.px;
+        if (off) offCount++;
+      }
+      const stroke = it.transit ? '#fbbc04' : (it.px < 27.99 ? '#ea4335' : '#5cb8b2');
+      const dash = it.transit ? ' stroke-dasharray="10 7"' : '';
+      html += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.5"${dash}/>`;
+      if (it.alpha >= 0.45 && !it.transit) {
+        const tag = `${Math.round(it.px)}px`;
+        html += `<rect x="${x.toFixed(1)}" y="${Math.max(4, y - 24).toFixed(1)}" width="58" height="22" rx="4" fill="rgba(11,16,32,0.88)"/>`;
+        html += `<text x="${(x + 6).toFixed(1)}" y="${Math.max(20, y - 7).toFixed(1)}" fill="${stroke}" font-family="JetBrains Mono, monospace" font-size="16" font-weight="600">${tag}</text>`;
+      }
+    }
+    svg.innerHTML = html;
+    const minStr = minStatic < Infinity ? `${minStatic.toFixed(1)}px` : 'none';
+    $('qa-summary').textContent = `X-ray QA: ${staticCount} static strings · Smallest static: ${minStr} · Off-frame: ${offCount}`;
+  }
+
+  function setPlaying(on) {
+    if (state.fallback) {
+      const v = $('fallback-video');
+      if (on) v.play().catch(() => {}); else v.pause();
+      state.playing = on;
+      $('play-btn').textContent = on ? 'Pause' : 'Play';
+      return;
+    }
+    if (on) {
+      if (state.t >= activeDur() - 0.05) state.t = 0;
+      state.playing = true;
+      state.playBase = state.t;
+      state.playPerf0 = performance.now();
+      startFilmAudio();
+    } else {
+      state.playing = false;
+      stopFilmAudio();
+    }
+    $('play-btn').textContent = state.playing ? 'Pause' : 'Play';
+  }
+
+  function seekTo(t) {
+    const dur = activeDur();
+    state.t = clamp(t, 0, dur);
+    if (state.fallback) {
+      $('fallback-video').currentTime = state.t;
+    } else if (state.playing) {
+      state.playBase = state.t;
+      state.playPerf0 = performance.now();
+      startFilmAudio();
+    }
+    renderStage();
+    drawScore();
+  }
+
+  function selectFilm(id) {
+    if (state.film === id) return;
+    setPlaying(false);
+    state.film = id;
+    state.t = FILMS[id].defaultT;
+    state.soloLayer = -1;
+    document.querySelectorAll('[data-film]').forEach(btn => {
+      const on = btn.dataset.film === id;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    if (state.fallback) $('fallback-video').src = FILMS[id].video;
+    ensureHelper(id);
+    if (state.explode) buildLayerPlanes();
+    renderStage();
+    drawScore();
+  }
+
+  document.querySelectorAll('[data-film]').forEach(btn => {
+    btn.addEventListener('click', () => selectFilm(btn.dataset.film));
+  });
+  $('play-btn').addEventListener('click', () => setPlaying(!state.playing));
+  $('step-back').addEventListener('click', () => { setPlaying(false); seekTo(state.t - 1 / 30); });
+  $('step-fwd').addEventListener('click', () => { setPlaying(false); seekTo(state.t + 1 / 30); });
+
+  $('chk-sound').addEventListener('change', e => {
+    state.sound = e.target.checked;
+    $('sw-sound').classList.toggle('is-on', state.sound);
+    if (state.gain) state.gain.gain.value = state.sound ? 1 : 0;
+    if (state.fallback) $('fallback-video').muted = !state.sound;
+  });
+
+  $('chk-xray').addEventListener('change', e => {
+    state.xray = e.target.checked;
+    $('sw-xray').classList.toggle('is-on', state.xray);
+    $('viewport-box').classList.toggle('xray-on', state.xray && !state.explode);
+    $('qa-strip').classList.toggle('visible', state.xray);
+    renderStage();
+  });
+
+  $('chk-explode').addEventListener('change', e => {
+    state.explode = e.target.checked;
+    $('sw-explode').classList.toggle('is-on', state.explode);
+    $('viewport-box').classList.toggle('layers-on', state.explode);
+    $('viewport-box').classList.toggle('xray-on', state.xray && !state.explode);
+    $('layer-bar').classList.toggle('visible', state.explode);
+    if (state.explode) buildLayerPlanes();
+    renderStage();
+  });
+
+  function animTick() {
+    if (state.playing && !state.fallback) {
+      let t = state.playBase + (performance.now() - state.playPerf0) / 1000;
+      if (state.src && state.actx && state.actx.state === 'running') {
+        const at = state.audioOff + (state.actx.currentTime - state.actx0);
+        if (Math.abs(at - t) > 0.06 && at > 0) {
+          state.playBase = at;
+          state.playPerf0 = performance.now();
+          t = at;
+        }
+      }
+      const dur = activeDur();
+      if (t >= dur) {
+        state.t = dur;
+        setPlaying(false);
+      } else {
+        state.t = t;
+      }
+      renderStage();
+      drawScore();
+    }
+    requestAnimationFrame(animTick);
+  }
+
+  // ===== MULTI-TRACK SCORE =====
+  let scoreHits = [];
+  function drawScore() {
+    const c = scoreCanvas;
+    const ctx = scoreCtx;
+    const W = c.width, H = c.height;
+    const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+    const bg = isPaper ? '#efe7d8' : '#090d1a';
+    const ink = isPaper ? '#1c1917' : '#f2efe9';
+    const muted = isPaper ? '#575047' : '#8fa4c0';
+    const line = isPaper ? '#d5c7b2' : '#243252';
+    const gold = isPaper ? '#b45309' : '#fbbc04';
+    const teal = isPaper ? '#0f766e' : '#5cb8b2';
+    const blue = isPaper ? '#1d4ed8' : '#4f8ff7';
+    const green = isPaper ? '#15803d' : '#34a853';
+    const coral = isPaper ? '#b91c1c' : '#ea4335';
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const LX = 128, RX = W - 16, PW = RX - LX;
+    const dur = activeDur();
+    const xOf = t => LX + (clamp(t, 0, dur) / dur) * PW;
+    const rows = [
+      { name: 'Time / bars', y: 6, h: 24 },
+      { name: 'Chapters', y: 34, h: 30 },
+      { name: 'Room / look', y: 68, h: 26 },
+      { name: 'Music bed', y: 98, h: 26 },
+      { name: 'SFX cues', y: 128, h: 24 }
+    ];
+
+    scoreHits = [];
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'middle';
+
+    rows.forEach((r, idx) => {
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'left';
+      ctx.fillText(r.name, 10, r.y + r.h / 2);
+      if (idx > 0) {
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(LX, r.y - 2);
+        ctx.lineTo(RX, r.y - 2);
+        ctx.stroke();
+      }
+    });
+
+    // Time ticks
+    for (let s = 0; s <= Math.floor(dur); s += 10) {
+      const x = xOf(s);
+      ctx.strokeStyle = line;
+      ctx.beginPath();
+      ctx.moveTo(x, 6);
+      ctx.lineTo(x, H - 4);
+      ctx.stroke();
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'center';
+      ctx.fillText(s + 's', x, 18);
+    }
+
+    const entry = activeEntry();
+    const scenes = (entry && entry.scenes && entry.scenes.length) ? entry.scenes : (state.film === 'prequel'
+      ? [{ t0: 0, t1: 8.18, label: 'Hook' }, { t0: 8.18, t1: 19.79, label: 'Before' }, { t0: 19.79, t1: 24.11, label: 'After' }, { t0: 24.11, t1: 28.4, label: 'Why' }, { t0: 28.4, t1: 36.97, label: 'Test' }, { t0: 36.97, t1: 45.54, label: 'Moves' }, { t0: 45.54, t1: 51.97, label: 'Permit' }, { t0: 51.97, t1: 60, label: 'CTA' }]
+      : [{ t0: 0, t1: 8.61, label: 'Hook' }, { t0: 8.61, t1: 15.04, label: 'Mindset' }, { t0: 15.04, t1: 23.61, label: 'Frame' }, { t0: 23.61, t1: 32.18, label: 'Generate' }, { t0: 32.18, t1: 40.75, label: 'Test' }, { t0: 40.75, t1: 49.32, label: 'Ship' }, { t0: 49.32, t1: 55.75, label: 'Ideas' }, { t0: 55.75, t1: 60.5, label: 'CTA' }]);
+
+    const chColors = [blue, coral, teal, gold, green, blue, teal, gold];
+    scenes.forEach((s, i) => {
+      const x0 = xOf(s.t0) + 1, x1 = xOf(s.t1) - 1, w = Math.max(4, x1 - x0);
+      const col = chColors[i % chColors.length];
+      ctx.fillStyle = col + '28';
+      ctx.fillRect(x0, 36, w, 26);
+      ctx.strokeStyle = col;
+      ctx.strokeRect(x0, 36, w, 26);
+      if (w >= 32) {
+        ctx.fillStyle = ink;
+        ctx.textAlign = 'left';
+        const full = (i + 1) + '. ' + s.label;
+        const maxW = w - 12;
+        let txt = full;
+        if (w < 54) {
+          txt = (i + 1) + '.';
+        } else if (ctx.measureText(full).width > maxW) {
+          while (txt.length > 3 && ctx.measureText(txt + '..').width > maxW) {
+            txt = txt.slice(0, -1).trimEnd();
+          }
+          txt = txt + '..';
+        }
+        if (ctx.measureText(txt).width <= w - 6) ctx.fillText(txt, x0 + 6, 49);
+      }
+      scoreHits.push({ x0, x1, y0: 36, y1: 62, text: `Chapter ${i + 1}: ${s.label} (${s.t0.toFixed(2)}s)` });
+    });
+
+    // Room / look track
+    if (state.film === 'prequel') {
+      const xSnap = xOf(19.79);
+      ctx.fillStyle = 'rgba(200, 75, 49, 0.25)';
+      ctx.fillRect(LX, 70, xSnap - LX, 22);
+      ctx.fillStyle = 'rgba(79, 143, 247, 0.25)';
+      ctx.fillRect(xSnap, 70, RX - xSnap, 22);
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'left';
+      ctx.fillText('Paper Press (hand coding)', LX + 8, 81);
+      ctx.fillText('Studio Navy (shatter + judgment)', xSnap + 8, 81);
+      scoreHits.push({ x0: xSnap - 8, x1: xSnap + 12, y0: 68, y1: 96, text: '19.79s: Glass shatters into Studio navy' });
+    } else {
+      ctx.fillStyle = 'rgba(79, 143, 247, 0.22)';
+      ctx.fillRect(LX, 70, xOf(39.4) - LX, 22);
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.22)';
+      ctx.fillRect(xOf(39.4), 70, xOf(40.8) - xOf(39.4), 22);
+      ctx.fillStyle = 'rgba(200, 75, 49, 0.22)';
+      ctx.fillRect(xOf(40.8), 70, RX - xOf(40.8), 22);
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'left';
+      ctx.fillText('Studio Canvas', LX + 8, 81);
+      ctx.fillText('Paper Press shipped app', xOf(40.8) + 8, 81);
+    }
+
+    // Music bed track
+    if (state.film === 'prequel') {
+      const xStop = xOf(19.49);
+      ctx.fillStyle = 'rgba(234, 67, 53, 0.2)';
+      ctx.fillRect(LX, 100, xStop - LX, 22);
+      ctx.fillStyle = 'rgba(92, 184, 178, 0.2)';
+      ctx.fillRect(xOf(19.79), 100, RX - xOf(19.79), 22);
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'left';
+      ctx.fillText('Tape Left Running (88 bpm, 8 stalls)', LX + 8, 111);
+      ctx.fillText('Whiteboard Morning + 808 (112 bpm)', xOf(19.79) + 8, 111);
+    } else {
+      ctx.fillStyle = 'rgba(92, 184, 178, 0.22)';
+      ctx.fillRect(LX, 100, RX - LX, 22);
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'left';
+      ctx.fillText('Whiteboard Morning (A major, 112 bpm) + stall at 33.3s + 808 drop at 36.5s', LX + 8, 111);
+    }
+
+    // SFX cues track
+    const cues = entry && entry.cues ? entry.cues : [];
+    for (let i = 0; i < cues.length; i++) {
+      const q = cues[i];
+      const cx = xOf(q.t);
+      const isHeavy = q.kind === 'shatter' || q.kind === 'crack' || q.kind === 'bonk' || q.kind === 'riser';
+      ctx.fillStyle = isHeavy ? coral : (q.kind === 'k808' ? gold : teal);
+      ctx.beginPath();
+      ctx.arc(cx, 140, isHeavy ? 4.5 : 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (isHeavy || i % 6 === 0) {
+        scoreHits.push({ x0: cx - 5, x1: cx + 5, y0: 128, y1: 152, text: `${q.t.toFixed(2)}s: ${q.kind}` });
+      }
+    }
+
+    // Playhead
+    const px = xOf(state.t);
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(px, 4);
+    ctx.lineTo(px, H - 2);
+    ctx.stroke();
+    ctx.fillStyle = gold;
+    ctx.beginPath();
+    ctx.moveTo(px - 6, 4);
+    ctx.lineTo(px + 6, 4);
+    ctx.lineTo(px, 12);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  let scoreDrag = false;
+  function timeFromScoreEvent(e) {
+    const r = scoreCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (scoreCanvas.width / r.width);
+    const LX = 128, RX = scoreCanvas.width - 16;
+    const k = clamp((x - LX) / (RX - LX), 0, 1);
+    return { t: k * activeDur(), x, y: (e.clientY - r.top) * (scoreCanvas.height / r.height) };
+  }
+  scoreCanvas.addEventListener('pointerdown', e => {
+    scoreCanvas.setPointerCapture(e.pointerId);
+    scoreDrag = true;
+    const p = timeFromScoreEvent(e);
+    seekTo(p.t);
+  });
+  scoreCanvas.addEventListener('pointermove', e => {
+    const p = timeFromScoreEvent(e);
+    const hit = scoreHits.find(h => p.x >= h.x0 && p.x <= h.x1 && p.y >= h.y0 && p.y <= h.y1);
+    $('hover-readout').textContent = hit ? hit.text : `${p.t.toFixed(2)}s (click or drag to seek)`;
+    if (scoreDrag) seekTo(p.t);
+  });
+  scoreCanvas.addEventListener('pointerup', () => { scoreDrag = false; });
+  scoreCanvas.addEventListener('pointercancel', () => { scoreDrag = false; });
+
+  // ===== STORY: 7-COMMIT EVOLUTION =====
+  const COMMITS = [
+    {
+      meta: '4866c01 (2026-11-23) · Initial Part 1 (60s kickoff)',
+      problem: 'Participants needed a concise walkthrough of the 8-beat flow before opening Gemini, without heavy text walls.',
+      fix: 'Built promo-animation.html around one renderAt(t) loop, embedded base64 WOFF2 fonts and QR matrix, and added promo/check.mjs to enforce the 28px auditorium floor.',
+      film: 'intro', t: 15.1
+    },
+    {
+      meta: '1f97a60 (2026-11-23) · Adding Part 0 (Why make things)',
+      problem: 'Educators deciding whether to attend needed the bigger argument: writing code used to eat all the time, leaving scope and testing rushed.',
+      fix: 'Created prequel-animation.html contrasting Paper Press (before) with Studio navy (after), added --film intro|prequel across all promo/ scripts, and linked both start screens.',
+      film: 'prequel', t: 8.5
+    },
+    {
+      meta: '3f0a5b7 (2026-11-23) · Everyday apps and E-major tape stop',
+      problem: 'Made-up student names felt forced, teacher tools read narrowly, and switching from a cold suspense loop to an upbeat ukulele cue sounded jarring.',
+      fix: 'Switched hook notes to everyday ideas (tip splitter, habit tracker, contact tracker), put the lo-fi before-loop into E major to match the ukulele, and added tapeStop in score.mjs.',
+      film: 'prequel', t: 28.9
+    },
+    {
+      meta: 'f3376f1 (2026-11-23) · Fourth-wall shatter and failing lo-fi',
+      problem: 'A record-scratch transition felt cliché, and both ends of the old workflow looked too bright while the middle box took over.',
+      fix: 'Faded both ends to muted gray as the middle expanded, made the music stall and darken across 8 syntax errors, cracked the canvas from center impact, and shattered the Paper Press freeze frame.',
+      film: 'prequel', t: 19.8
+    },
+    {
+      meta: '0072704 (2026-11-23) · Time + curiosity and the 808 beat',
+      problem: 'The educator ending needed concrete permissions rather than hype, and the second half of the ukulele cue wanted extra rhythmic lift.',
+      fix: 'Paired crossed-out obstacles with Time + Curiosity, locked February 2027 event facts, and wrote electroBeat() (root-following 808, stacked claps, hats) driving background glow pulses.',
+      film: 'prequel', t: 45.6
+    },
+    {
+      meta: '09f9a9e (2026-11-23) · Beat-locking stalls to 2.4ms & porting lessons to Part 1',
+      problem: 'Slowing the lo-fi track directly on syntax errors drifted audio off the picture grid by ~0.5s, and Part 1 still ran on the older "Further Up" track.',
+      fix: 'Rewrote damage stalls with a shadow pointer d.q so audio stays within 2.4ms of the beat, rescored Part 1 on the A-major ukulele + 808 kit, and replaced all names with Coach, Librarian, Judge, and Lunch picker.',
+      film: 'intro', t: 33.4
+    },
+    {
+      meta: 'ce6c2ad (2026-11-24) · Kick at 39s & Homework Tracker',
+      problem: 'Waiting until 45.5s for the 808 pattern left Part 0 energy flat too long, and Part 1 needed a concrete student-relatable build example.',
+      fix: 'Brought the full 808 pattern in at bar 10 (39.1s) in Part 0, swapped Part 1’s demo app to a Homework Tracker (Math, English, Science), and echoed Part 0’s "You don’t need / You need" hook.',
+      film: 'intro', t: 37.0
+    }
+  ];
+  let activeCommit = 6;
+  function showCommit(i) {
+    activeCommit = i;
+    const c = COMMITS[i];
+    $('commit-meta').textContent = c.meta;
+    $('commit-problem').textContent = c.problem;
+    $('commit-fix').textContent = c.fix;
+    $('commit-tabs').querySelectorAll('button').forEach((b, idx) => {
+      b.classList.toggle('active', idx === i);
+      b.setAttribute('aria-pressed', String(idx === i));
+    });
+  }
+  $('commit-tabs').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => showCommit(+btn.dataset.commit));
+  });
+  $('jump-commit-beat').addEventListener('click', () => {
+    const c = COMMITS[activeCommit];
+    if (state.film !== c.film) selectFilm(c.film);
+    setPlaying(false);
+    seekTo(c.t);
+    document.getElementById('stage').scrollIntoView({ behavior: 'smooth' });
+  });
+  showCommit(0);
+
+  // ===== ENGINE LAB 1: EASING =====
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = u => ((ax * u + bx) * u + cx) * u;
+    const Y = u => ((ay * u + by) * u + cy) * u;
+    const dX = u => (3 * ax * u + 2 * bx) * u + cx;
+    return x => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let u = x;
+      for (let i = 0; i < 8; i++) {
+        const e = X(u) - x;
+        if (Math.abs(e) < 1e-6) return Y(u);
+        const d = dX(u);
+        if (Math.abs(d) < 1e-6) break;
+        u -= e / d;
+      }
+      let lo = 0, hi = 1;
+      u = x;
+      for (let i = 0; i < 24; i++) {
+        const v = X(u);
+        if (Math.abs(v - x) < 1e-6) break;
+        if (v < x) lo = u; else hi = u;
+        u = (lo + hi) / 2;
+      }
+      return Y(u);
+    };
+  }
+  const CURVES = {
+    ease:   { label: 'bezier(0.22, 1, 0.36, 1)', fn: bezier(0.22, 1, 0.36, 1), desc: 'Fast launch, soft landing' },
+    inOut:  { label: 'bezier(0.65, 0, 0.35, 1)', fn: bezier(0.65, 0, 0.35, 1), desc: 'Slow start, fast middle, slow finish' },
+    back:   { label: 'overshoot back(u)', fn: x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 3 * Math.pow(x - 1, 3) + 2 * Math.pow(x - 1, 2), desc: 'Springs past 1.0 then settles' },
+    linear: { label: 'u (no easing)', fn: x => x, desc: 'Constant speed, stops cold' }
+  };
+  let curCurve = 'ease';
+  let easeLoop = false;
+  function drawEaseLab() {
+    const c = $('ease-canvas');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+    ctx.fillStyle = isPaper ? '#efe7d8' : '#090d1a';
+    ctx.fillRect(0, 0, W, H);
+    const ink = isPaper ? '#1c1917' : '#f2efe9';
+    const muted = isPaper ? '#575047' : '#8fa4c0';
+    const line = isPaper ? '#cbbca5' : '#243252';
+    const gold = isPaper ? '#b45309' : '#fbbc04';
+    const teal = isPaper ? '#0f766e' : '#5cb8b2';
+
+    const t = +$('ease-t').value;
+    const u = clamp((t - 0.4) / (2.2 - 0.4), 0, 1);
+    const k = CURVES[curCurve].fn(u);
+    $('ease-t-val').textContent = t.toFixed(2) + 's';
+
+    // Left: curve graph
+    const gx = 46, gy = 36, gw = 220, gh = 200;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(gx, gy, gw, gh);
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(gx, gy + gh);
+    ctx.lineTo(gx + gw, gy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const uu = i / 60, kk = CURVES[curCurve].fn(uu);
+      const px = gx + uu * gw, py = gy + gh - kk * gh;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    const dotX = gx + u * gw, dotY = gy + gh - k * gh;
+    ctx.fillStyle = teal;
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = muted;
+    ctx.textAlign = 'left';
+    ctx.fillText('k = ' + k.toFixed(3), gx, gy - 12);
+    ctx.fillText('u = seg(t, 0.4, 2.2) = ' + u.toFixed(2), gx, gy + gh + 24);
+
+    // Right: linear vs eased race
+    const rx = 314, rw = 266;
+    ctx.fillStyle = muted;
+    ctx.fillText('Linear reference (u)', rx, 76);
+    ctx.fillText('Eased card (' + curCurve + ')', rx, 168);
+
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rx, 102); ctx.lineTo(rx + rw, 102);
+    ctx.moveTo(rx, 194); ctx.lineTo(rx + rw, 194);
+    ctx.stroke();
+
+    const xLin = rx + u * rw;
+    const xEase = rx + k * rw;
+    ctx.fillStyle = muted;
+    ctx.beginPath(); ctx.arc(xLin, 102, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = gold;
+    ctx.beginPath(); ctx.arc(xEase, 194, 13, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = ink;
+    ctx.fillText('x = ' + Math.round(120 + k * 720) + 'px', rx, 240);
+
+    $('ease-trace').innerHTML =
+`// Pure stateless animation step
+const t = <span class="trace-val">${t.toFixed(2)}</span>;
+const a = 0.40, b = 2.20;
+const u = clamp01((t - a) / (b - a));
+// u = <span class="trace-val">${u.toFixed(3)}</span>
+
+const k = ${CURVES[curCurve].label};
+// k = <span class="trace-val">${k.toFixed(3)}</span> (${CURVES[curCurve].desc})
+
+const x = lerp(120, 840, k);
+// x = <span class="trace-val">${(120 + k * 720).toFixed(1)}</span> px`;
+  }
+  $('ease-tabs').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      curCurve = btn.dataset.ease;
+      $('ease-tabs').querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      drawEaseLab();
+    });
+  });
+  $('ease-t').addEventListener('input', drawEaseLab);
+  $('ease-loop').addEventListener('change', e => { easeLoop = e.target.checked; });
+
+  // ===== ENGINE LAB 2: DIAGRAM & TIP BUG =====
+  const DIA_KEYS = [
+    [8.2, 460, 680, 460, 'Paper Press: balanced', 0],
+    [12.0, 460, 680, 460, 'Coding starts', 0.2],
+    [16.0, 250, 1100, 250, 'Middle balloons; ends turn gray', 1],
+    [19.79, 250, 1100, 250, 'Glass shatters into Studio navy', 0],
+    [20.8, 700, 200, 700, 'Middle collapses to "cheap now"', 0],
+    [24.5, 960, 180, 460, 'Focus: What are we making?', 0],
+    [29.0, 300, 150, 1150, 'Focus: Testing the tip splitter', 0]
+  ];
+  let tipFixed = false;
+  function diaWidthsAt(t) {
+    let i = 0;
+    while (i < DIA_KEYS.length - 1 && t >= DIA_KEYS[i + 1][0]) i++;
+    const a = DIA_KEYS[i], b = DIA_KEYS[Math.min(i + 1, DIA_KEYS.length - 1)];
+    const u = a === b ? 1 : clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+    const k = CURVES.inOut.fn(u);
+    return {
+      wL: a[1] + (b[1] - a[1]) * k,
+      wM: a[2] + (b[2] - a[2]) * k,
+      wR: a[3] + (b[3] - a[3]) * k,
+      gray: a[5] + (b[5] - a[5]) * k,
+      studio: t >= 19.79,
+      note: a[4]
+    };
+  }
+  function drawDiaLab() {
+    const c = $('dia-canvas');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const t = +$('dia-t').value;
+    $('dia-t-val').textContent = t.toFixed(2) + 's';
+    const d = diaWidthsAt(t);
+
+    ctx.fillStyle = d.studio ? '#16213e' : '#f7f2e8';
+    ctx.fillRect(0, 0, W, H);
+
+    const scale = (W - 48) / (d.wL + d.wM + d.wR + 120);
+    const gap = 60 * scale;
+    const boxes = [
+      { label: 'What to make', short: 'Scope', w: d.wL * scale, bg: d.studio ? '#2a2a44' : '#fffcf6', edge: d.studio ? '#5cb8b2' : '#0f766e', dim: !d.studio ? d.gray : 0 },
+      { label: d.studio ? 'AI (cheap)' : 'Write code', short: d.studio ? 'AI' : 'Code', w: d.wM * scale, bg: d.studio ? '#1d2b52' : '#fbefe8', edge: d.studio ? '#4f8ff7' : '#c84b31', dim: 0 },
+      { label: 'Does it work?', short: 'Test', w: d.wR * scale, bg: d.studio ? '#2a2a44' : '#fffcf6', edge: d.studio ? '#5cb8b2' : '#0f766e', dim: !d.studio ? d.gray : 0 }
+    ];
+
+    let x = 24;
+    const y = 34, bh = 156;
+    ctx.font = '600 13px "Sora", sans-serif';
+    boxes.forEach(b => {
+      ctx.fillStyle = b.dim > 0.5 ? '#e4dfd7' : b.bg;
+      ctx.strokeStyle = b.dim > 0.5 ? '#a39c92' : b.edge;
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(x, y, b.w, bh);
+      ctx.strokeRect(x, y, b.w, bh);
+      if (b.w > 48) {
+        ctx.fillStyle = d.studio ? '#ffffff' : (b.dim > 0.5 ? '#7c7469' : '#1c1917');
+        const txt = ctx.measureText(b.label).width <= b.w - 18 ? b.label : b.short;
+        if (ctx.measureText(txt).width <= b.w - 10) {
+          ctx.fillText(txt, x + 10, y + 28);
+        }
+      }
+      x += b.w + gap;
+    });
+
+    // Phone readout bar at bottom
+    ctx.fillStyle = d.studio ? '#0b1020' : '#ede5d4';
+    ctx.fillRect(24, 212, W - 48, 72);
+    ctx.strokeStyle = d.studio ? '#273659' : '#cbbca5';
+    ctx.strokeRect(24, 212, W - 48, 72);
+    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.fillStyle = d.studio ? '#5cb8b2' : '#0f766e';
+    const rawResult = tipFixed ? '$16.67 + $16.67 + $16.66 = $50.00' : '$' + (50 / 3) + ' each (no error, still wrong)';
+    ctx.fillText('Tip splitter ($50 / 3): ' + rawResult, 40, 253);
+
+    $('dia-note').textContent = `Phase at ${t.toFixed(2)}s: ${d.note}`;
+    $('dia-trace').innerHTML =
+`// Box widths inside 1920px stage
+L: <span class="trace-val">${Math.round(d.wL)}px</span>  M: <span class="trace-val">${Math.round(d.wM)}px</span>  R: <span class="trace-val">${Math.round(d.wR)}px</span>
+Room: <span class="trace-val">${d.studio ? 'STUDIO navy' : 'PAPER cream'}</span>
+
+// Actual tip splitter JS in Box 2
+${tipFixed
+  ? `const cents = Math.round(bill * 100);\nconst base = Math.floor(cents / 3); // 1666\nconst rem = cents % 3;            // 2 extra cents`
+  : `return bill / people; // 50 / 3 = ${(50 / 3)}`}`;
+  }
+  $('dia-t').addEventListener('input', drawDiaLab);
+  $('tip-bug').addEventListener('click', () => {
+    tipFixed = false;
+    $('tip-bug').classList.add('active'); $('tip-bug').setAttribute('aria-pressed', 'true');
+    $('tip-fixed').classList.remove('active'); $('tip-fixed').setAttribute('aria-pressed', 'false');
+    drawDiaLab();
+  });
+  $('tip-fixed').addEventListener('click', () => {
+    tipFixed = true;
+    $('tip-fixed').classList.add('active'); $('tip-fixed').setAttribute('aria-pressed', 'true');
+    $('tip-bug').classList.remove('active'); $('tip-bug').setAttribute('aria-pressed', 'false');
+    drawDiaLab();
+  });
+
+  // ===== SHATTER LAB =====
+  const shState = { cx: 340, cy: 191, u: 0.18, mesh: false, playing: false, speed: 1, perf0: 0, baseU: -0.35 };
+  function rnd32(seed) {
+    let a = seed | 0;
+    return () => {
+      a = a + 0x6D2B79F5 | 0;
+      let x = Math.imul(a ^ a >>> 15, 1 | a);
+      x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+      return ((x ^ x >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function buildGlass(cx, cy, W, H) {
+    const r = rnd32(20261123), n = 16, RAD = [0, 26, 65, 125, 205, 310, 440, 620, 820];
+    const base = [];
+    for (let i = 0; i < n; i++) base.push(i * Math.PI * 2 / n + (r() - 0.5) * 0.28);
+    const V = base.map(a => RAD.map((R, k) => {
+      const aa = a + (k ? (r() - 0.5) * 0.1 : 0);
+      return [cx + Math.cos(aa) * R, cy + Math.sin(aa) * R * 0.92];
+    }));
+    const speed = base.map(() => 0.8 + r() * 0.45);
+    const ring = RAD.map(() => base.map(() => r() > 0.22));
+    const cells = [];
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < RAD.length - 1; k++) {
+        const j = (i + 1) % n;
+        const pts = k === 0 ? [V[i][0], V[i][1], V[j][1]] : [V[i][k], V[i][k + 1], V[j][k + 1], V[j][k]];
+        const px = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+        const py = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        if (Math.max(...xs) < 0 || Math.min(...xs) > W || Math.max(...ys) < 0 || Math.min(...ys) > H) continue;
+        const ang = Math.atan2(py - cy, px - cx), sp = 75 + r() * 190;
+        cells.push({ pts, cx: px, cy: py, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 90 - r() * 110, spin: (r() - 0.5) * 5, delay: k * 0.045 + r() * 0.05 });
+      }
+    }
+    return { n, V, speed, ring, cells, RAD };
+  }
+  let cachedFrozen = null;
+  function makeFrozenRoom(W, H) {
+    if (cachedFrozen) return cachedFrozen;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#f7f2e8'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#e4dfd7'; g.fillRect(36, 110, 120, 160); g.fillRect(W - 156, 110, 120, 160);
+    g.fillStyle = '#fbefe8'; g.strokeStyle = '#c84b31'; g.lineWidth = 3;
+    g.fillRect(178, 110, 324, 160); g.strokeRect(178, 110, 324, 160);
+    g.fillStyle = '#1c1917'; g.font = '700 18px "Sora", sans-serif';
+    g.fillText('Write the code', 202, 162);
+    g.fillStyle = '#ea4335'; g.fillRect(210, 200, 140, 30);
+    g.fillStyle = '#ffffff'; g.font = '600 13px "JetBrains Mono", monospace';
+    g.fillText('TypeError', 226, 220);
+    return (cachedFrozen = c);
+  }
+  function drawShatterLab() {
+    const c = $('shatter-canvas');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const u = shState.u;
+    $('shatter-u-val').textContent = (u >= 0 ? '+' : '') + u.toFixed(2) + 's';
+    const G = buildGlass(shState.cx, shState.cy, W, H);
+    const oldRoom = makeFrozenRoom(W, H);
+
+    // Draw background (old room before snap, new Studio navy room after snap)
+    if (u < 0) {
+      ctx.drawImage(oldRoom, 0, 0);
+      const k = clamp((u + 0.35) / 0.35, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(28, 25, 23, 0.72)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < G.n; i++) {
+        const reach = Math.pow(clamp(k * G.speed[i] * 1.12, 0, 1), 1.6) * 700;
+        const P0 = G.V[i];
+        ctx.beginPath();
+        ctx.moveTo(P0[0][0], P0[0][1]);
+        for (let q = 1; q < G.RAD.length; q++) {
+          if (G.RAD[q] <= reach) { ctx.lineTo(P0[q][0], P0[q][1]); continue; }
+          const f = (reach - G.RAD[q - 1]) / (G.RAD[q] - G.RAD[q - 1]);
+          ctx.lineTo(P0[q - 1][0] + (P0[q][0] - P0[q - 1][0]) * f, P0[q - 1][1] + (P0[q][1] - P0[q - 1][1]) * f);
+          break;
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#16213e';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#2a2a44'; ctx.strokeStyle = '#5cb8b2'; ctx.lineWidth = 2;
+      ctx.fillRect(54, 118, 220, 140); ctx.strokeRect(54, 118, 220, 140);
+      ctx.fillRect(406, 118, 220, 140); ctx.strokeRect(406, 118, 220, 140);
+      ctx.fillStyle = '#1d2b52'; ctx.strokeStyle = '#4f8ff7';
+      ctx.fillRect(298, 128, 84, 120); ctx.strokeRect(298, 128, 84, 120);
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 16px "Sora", sans-serif';
+      ctx.fillText('What to make', 72, 164);
+      ctx.fillText('Does it work?', 424, 164);
+
+      G.cells.forEach(cell => {
+        const v = Math.max(0, u - cell.delay), a = 1 - clamp((v - 0.45) / 0.5, 0, 1);
+        if (a <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(cell.cx + cell.vx * v, cell.cy + cell.vy * v + 700 * v * v);
+        ctx.rotate(cell.spin * v);
+        ctx.translate(-cell.cx, -cell.cy);
+        ctx.beginPath();
+        cell.pts.forEach((p, idx) => idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.save(); ctx.clip(); ctx.drawImage(oldRoom, 0, 0); ctx.restore();
+        ctx.strokeStyle = shState.mesh ? '#5cb8b2' : 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = shState.mesh ? 2 : 1.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    if (shState.mesh) {
+      ctx.strokeStyle = 'rgba(251, 188, 4, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(shState.cx, shState.cy, 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const activeShards = u < 0 ? 0 : G.cells.filter(cell => (1 - clamp((Math.max(0, u - cell.delay) - 0.45) / 0.5, 0, 1)) > 0).length;
+    $('shatter-trace').innerHTML =
+`// Seeded polygon mesh + gravity
+origin = (<span class="trace-val">${Math.round(shState.cx)}</span>, <span class="trace-val">${Math.round(shState.cy)}</span>)
+offset = <span class="trace-val">${(u >= 0 ? '+' : '') + u.toFixed(2)}s</span>  cells = <span class="trace-val">${G.cells.length}</span>
+visible shards = <span class="trace-val">${activeShards}</span>
+drop = <span class="trace-val">1300 * v * v</span> px`;
+  }
+  $('shatter-canvas').addEventListener('click', e => {
+    const r = $('shatter-canvas').getBoundingClientRect();
+    shState.cx = (e.clientX - r.left) * ($('shatter-canvas').width / r.width);
+    shState.cy = (e.clientY - r.top) * ($('shatter-canvas').height / r.height);
+    drawShatterLab();
+  });
+  $('shatter-u').addEventListener('input', e => {
+    shState.playing = false;
+    shState.u = +e.target.value;
+    drawShatterLab();
+  });
+  $('shatter-mesh').addEventListener('change', e => { shState.mesh = e.target.checked; drawShatterLab(); });
+  $('shatter-play').addEventListener('click', () => {
+    shState.speed = 1; shState.baseU = -0.35; shState.perf0 = performance.now(); shState.playing = true;
+  });
+  $('shatter-slow').addEventListener('click', () => {
+    shState.speed = 0.25; shState.baseU = -0.35; shState.perf0 = performance.now(); shState.playing = true;
+  });
+
+  // ===== SOUND BENCH =====
+  const SFX_RECIPES = {
+    tick: `// Soft mechanical key click\nbandpass noise (2.6-4.2 kHz, 28ms)\n+ sine thock (700Hz -> 260Hz)`,
+    pop: `// Pitched bubble pop (pentatonic scale)\nsine (1.7f -> f, 200ms)\n+ quiet triangle octave overtone`,
+    bonk: `// Gentle two-note "uh-oh"\ntriangle A3 (57) -> F3 (53)\nlowpass 1.4 kHz, 140ms apart`,
+    shatter: `// Glass fracture + 34 falling pieces\n9 highpass crack ticks (4-7 kHz)\n+ 90Hz body thump + 34 chime shards`,
+    k808: `// Tuned 808 kick (follows chord root)\nsine sweep (3.2f -> f in 45ms)\n+ tanh(2.2x) drive -> dry bus`,
+    eclap: `// Three hands a few ms apart\n3 bandpass noise bursts (1.15 kHz)\n+ 190Hz triangle snare body`,
+    riser: `// Pre-drop bar-12 build\nwhite noise through bandpass\nsweep 400 Hz -> 9,000 Hz`,
+    chime: `// Fixed / working confirmation\nA5 + D6 sine fundamentals\n+ 2.76x and 5.4x bell partials`
+  };
+  let curSfx = 'tick';
+  let sfxSamples = new Float32Array(256);
+
+  async function renderSfxBuffer(kind, playIt) {
+    const sr = 44100;
+    const dur = kind === 'shatter' || kind === 'riser' || kind === 'chime' ? 1.15 : 0.45;
+    const ac = new OfflineAudioContext(1, Math.ceil(dur * sr), sr);
+    let seed = 20261123;
+    const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const nb = ac.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = rnd() * 2 - 1;
+    const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+    const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); g.gain.setValueAtTime(0, t + a + d + 0.001); };
+    const noise = (t, len) => { const s = ac.createBufferSource(); s.buffer = nb; s.start(t, rnd() * 1.4, len); return s; };
+    const filt = (type, f, q) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+    const tone = (type, f, t, a, peak, d, f1) => {
+      const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+      if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(0.05, d));
+      const g = ac.createGain(); env(g, t, a, peak, d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + a + d + 0.02);
+    };
+
+    const t = 0.01;
+    if (kind === 'tick') {
+      const g = ac.createGain(); env(g, t, 0.001, 0.25, 0.03);
+      noise(t, 0.05).connect(filt('bandpass', 3200, 1.3)).connect(g).connect(ac.destination);
+      tone('sine', 780, t, 0.001, 0.14, 0.03, 260);
+    } else if (kind === 'pop') {
+      const f = mtof(76); tone('sine', f * 1.7, t, 0.003, 0.55, 0.2, f); tone('triangle', f * 2, t, 0.002, 0.1, 0.09);
+    } else if (kind === 'bonk') {
+      [[57, 0], [53, 0.14]].forEach(([m, dt]) => {
+        const f = mtof(m), o = ac.createOscillator(), lp = filt('lowpass', 1400, 0.7), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.04, t + dt); o.frequency.exponentialRampToValueAtTime(f, t + dt + 0.04);
+        env(g, t + dt, 0.005, 0.55, 0.2); o.connect(lp).connect(g).connect(ac.destination); o.start(t + dt); o.stop(t + dt + 0.3);
+      });
+    } else if (kind === 'shatter') {
+      const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.65, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      noise(t, 0.55).connect(filt('highpass', 1800, 0.7)).connect(g).connect(ac.destination);
+      tone('sine', 90, t, 0.003, 0.45, 0.25, 50);
+      for (let i = 0; i < 24; i++) {
+        const ti = t + 0.01 + Math.pow(rnd(), 1.5) * 0.75, f = 2800 + rnd() * 5200;
+        tone('sine', f, ti, 0.0006, 0.12 * (1 - (ti - t)), 0.08 + rnd() * 0.1);
+      }
+    } else if (kind === 'k808') {
+      const f = mtof(33), o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f * 3.2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.045);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.75, t + 0.002); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.44);
+    } else if (kind === 'eclap') {
+      for (let i = 0; i < 3; i++) {
+        const g = ac.createGain(); env(g, t + i * 0.009, 0.0005, 0.48, i < 2 ? 0.012 : 0.15);
+        noise(t + i * 0.009, 0.2).connect(filt('bandpass', 1150, 0.9)).connect(g).connect(ac.destination);
+      }
+      tone('triangle', 190, t, 0.001, 0.2, 0.07, 150);
+    } else if (kind === 'riser') {
+      const d = 0.95, s = noise(t, d), bp = filt('bandpass', 400, 2.5), g = ac.createGain();
+      bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(9000, t + d);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.45, t + d * 0.88); g.gain.linearRampToValueAtTime(0, t + d);
+      s.connect(bp).connect(g).connect(ac.destination);
+    } else if (kind === 'chime') {
+      [[81, 0], [86, 0.11]].forEach(([m, dt]) => {
+        const f = mtof(m);
+        tone('sine', f, t + dt, 0.004, 0.35, 0.85);
+        tone('sine', f * 2.76, t + dt, 0.002, 0.09, 0.35);
+      });
+    }
+
+    const rendered = await ac.startRendering();
+    sfxSamples = rendered.getChannelData(0);
+    drawSfxWave();
+    if (playIt) {
+      const live = ensureAudioCtx();
+      if (live) {
+        if (live.state === 'suspended') await live.resume();
+        const b = live.createBuffer(1, rendered.length, sr);
+        b.getChannelData(0).set(sfxSamples);
+        const src = live.createBufferSource();
+        src.buffer = b;
+        src.connect(state.gain || live.destination);
+        src.start();
+      }
+    }
+  }
+
+  function drawSfxWave() {
+    const c = $('sfx-canvas');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+    ctx.fillStyle = isPaper ? '#efe7d8' : '#090d1a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = isPaper ? '#cbbca5' : '#243252';
+    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+    const step = Math.max(1, Math.floor(sfxSamples.length / W));
+    ctx.strokeStyle = isPaper ? '#0f766e' : '#5cb8b2';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x < W; x++) {
+      let mn = 1, mx = -1;
+      const base = x * step;
+      for (let j = 0; j < step && base + j < sfxSamples.length; j++) {
+        const v = sfxSamples[base + j];
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+      }
+      ctx.moveTo(x, H / 2 - mx * (H * 0.42));
+      ctx.lineTo(x, H / 2 - mn * (H * 0.42));
+    }
+    ctx.stroke();
+    $('sfx-recipe').textContent = SFX_RECIPES[curSfx];
+  }
+  $('sfx-tabs').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      curSfx = btn.dataset.sfx;
+      $('sfx-tabs').querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      renderSfxBuffer(curSfx, true);
+    });
+  });
+  $('sfx-trigger').addEventListener('click', () => renderSfxBuffer(curSfx, true));
+  renderSfxBuffer(curSfx, false);
+
+  // ===== BEAT-LOCKED STALL VISUALIZER =====
+  let stallMode = 'shadow';
+  const STALL_TS = [9.89, 12.61, 14.32, 15.68, 16.70, 17.73, 18.41, 18.75];
+  const STALL_CUTS = [9000, 6000, 4300, 3100, 2300, 1700, 1300, 1000];
+  function drawStallLab() {
+    const c = $('stall-canvas');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+    ctx.fillStyle = isPaper ? '#efe7d8' : '#090d1a';
+    ctx.fillRect(0, 0, W, H);
+    const ink = isPaper ? '#1c1917' : '#f2efe9';
+    const muted = isPaper ? '#575047' : '#8fa4c0';
+    const gold = isPaper ? '#b45309' : '#fbbc04';
+    const teal = isPaper ? '#0f766e' : '#5cb8b2';
+    const coral = isPaper ? '#b91c1c' : '#ea4335';
+
+    const lx = 48, rx = W - 24, pw = rx - lx;
+    const xOf = t => lx + ((t - 8) / 12) * pw;
+
+    // Beat grid lines
+    ctx.strokeStyle = isPaper ? '#d5c7b2' : '#1f2c48';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    for (let b = 8; b <= 20; b += 1.36) {
+      const x = xOf(b);
+      ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x, 128); ctx.stroke();
+    }
+    ctx.fillStyle = muted;
+    ctx.fillText('Beat grid vs. audio pointer', lx, 20);
+    ctx.fillText('Low-pass filter cutoff (18 kHz -> 1 kHz)', lx, 154);
+
+    // Draw audio hits
+    STALL_TS.forEach((ts, idx) => {
+      const gx = xOf(ts);
+      const ax = stallMode === 'naive' ? xOf(ts + (idx + 1) * 0.062) : gx;
+      ctx.fillStyle = stallMode === 'naive' ? coral : teal;
+      ctx.fillRect(ax - 2, 42, 4, 70);
+      ctx.strokeStyle = gold;
+      ctx.beginPath();
+      ctx.arc(gx, 118, 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Cutoff bars
+      const bw = 28;
+      const frac = Math.log10(STALL_CUTS[idx] / 800) / Math.log10(18000 / 800);
+      const bh = Math.max(8, frac * 60);
+      ctx.fillStyle = coral;
+      ctx.fillRect(gx - bw / 2, 228 - bh, bw, bh);
+      ctx.fillStyle = ink;
+      ctx.fillText((STALL_CUTS[idx] / 1000).toFixed(1) + 'k', gx - 14, 242);
+    });
+
+    $('stall-note').textContent = stallMode === 'naive'
+      ? 'Slowing the main read pointer leaves every bar after an error ~0.5s late against visual keyframes.'
+      : 'Copying the instant into a temporary choking pointer d.q keeps the main pointer locked within 2.4ms of the beat.';
+    $('stall-trace').innerHTML = stallMode === 'naive'
+      ? `pos += slowSpeed; // BUG: cumulative drift\n// Drift at error 8: <span class="trace-val">~500 ms late</span>`
+      : `d.q += pitchSag(u); // temporary choking copy\npos += wowOnly;    // main clock stays on beat\n// Measured drift: <span class="trace-val"><= 2.4 ms</span>`;
+  }
+  $('stall-naive').addEventListener('click', () => {
+    stallMode = 'naive';
+    $('stall-naive').classList.add('active'); $('stall-naive').setAttribute('aria-pressed', 'true');
+    $('stall-shadow').classList.remove('active'); $('stall-shadow').setAttribute('aria-pressed', 'false');
+    drawStallLab();
+  });
+  $('stall-shadow').addEventListener('click', () => {
+    stallMode = 'shadow';
+    $('stall-shadow').classList.add('active'); $('stall-shadow').setAttribute('aria-pressed', 'true');
+    $('stall-naive').classList.remove('active'); $('stall-naive').setAttribute('aria-pressed', 'false');
+    drawStallLab();
+  });
+  $('stall-listen').addEventListener('click', () => {
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+    if (ac.state === 'suspended') ac.resume();
+    const now = ac.currentTime + 0.04;
+    for (let i = 0; i < 8; i++) {
+      const drift = (stallMode === 'naive' && i >= 3) ? (i - 2) * 0.075 : 0;
+      const t = now + i * 0.34 + drift;
+      const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(i === 2 ? 240 : 330, t);
+      if (i === 2) o.frequency.exponentialRampToValueAtTime(190, t + 0.15);
+      lp.type = 'lowpass';
+      lp.frequency.value = i >= 2 ? Math.max(900, 9000 - i * 1000) : 12000;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.22, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      o.connect(lp).connect(g).connect(state.gain || ac.destination);
+      o.start(t); o.stop(t + 0.26);
+    }
+  });
+
+  // ===== PIPELINE EXPLORER =====
+  const PIPES = [
+    {
+      cmd: 'node promo/build.mjs [--film intro|prequel]',
+      does: 'Reads 10 SIL OFL WOFF2 font subsets from promo/fonts/ and generates a QR matrix for the guide URL via qrcodegen.py.',
+      out: 'Rewrites /* @asset fonts */ and /* @asset qr */ inside the HTML file so every screen opens offline from file:// with crisp type.'
+    },
+    {
+      cmd: 'node promo/score.mjs [--film intro|prequel] [--reuse-music]',
+      does: 'Evaluates PROMO.MUSIC_PLAN + PROMO.cues() in Chromium, writes Stock Library cues, simulates tape stalls & low-pass damage, and synthesizes all Web Audio SFX.',
+      out: 'Soft-clips peaks above -1.5 dBFS via tanh, saves promo/out/<film>/score.wav, and embeds a 128 kb/s MP3 into /* @asset audio */.'
+    },
+    {
+      cmd: 'node promo/video.mjs [--film intro|prequel] [--fps 30]',
+      does: 'Launches 3 parallel Chromium workers at 1920x1080, calling renderAt(f / 30) across all 1,800 frames (?render=1 hides player UI).',
+      out: 'Muxes frame JPEGs + score.wav with FFmpeg (libx264 -tune animation, AAC 160k, +faststart) into assets/video/*.mp4.'
+    },
+    {
+      cmd: 'node promo/check.mjs [--film intro|prequel] --sheet --player',
+      does: 'Sweeps every 0.05s with QA.on = true (~1,200 passes) plus tests Play, Space, Loop, scrub drag, Replay, and overflow at 1280x720, 1920x1080, and 390x844.',
+      out: 'Fails on any console error, any visible static label < 28px at 1080p, any text leaving the 1920x1080 frame, or broken controls.'
+    }
+  ];
+  function showPipe(idx) {
+    const p = PIPES[idx];
+    $('pipe-cmd').textContent = p.cmd;
+    $('pipe-does').textContent = p.does;
+    $('pipe-out').textContent = p.out;
+    $('pipe-tabs').querySelectorAll('button').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-pressed', String(i === idx));
+    });
+  }
+  $('pipe-tabs').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => showPipe(+btn.dataset.pipe));
+  });
+  showPipe(0);
+
+  // ===== COPY TRY-IT PROMPT =====
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return Promise.resolve(ok);
+  }
+  $('copy-film-prompt').addEventListener('click', async () => {
+    const btn = $('copy-film-prompt');
+    const ok = await copyText($('film-prompt').textContent);
+    if (!ok) return;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 1500);
+  });
+
+  // ===== GLOSSARY JUMP =====
+  document.querySelectorAll('.term[data-term]').forEach(el => {
+    el.addEventListener('click', e => {
+      const target = document.getElementById('g-' + el.dataset.term);
+      if (!target) return;
+      e.preventDefault();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      target.classList.add('flash');
+      setTimeout(() => target.classList.remove('flash'), 1600);
+    });
+  });
+
+  // ===== MODAL & KEYBOARD SHORTCUTS =====
+  function openHelp() { $('help-modal').classList.add('open'); }
+  function closeHelp() { $('help-modal').classList.remove('open'); }
+  $('help-open').addEventListener('click', openHelp);
+  $('help-close').addEventListener('click', closeHelp);
+  $('help-modal').addEventListener('click', e => {
+    if (e.target === $('help-modal')) closeHelp();
+  });
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if ($('help-modal').classList.contains('open')) closeHelp();
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+      e.preventDefault();
+      $('help-modal').classList.contains('open') ? closeHelp() : openHelp();
+      return;
+    }
+    if (isTypingTarget(document.activeElement)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    const k = e.key.toLowerCase();
+    if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+      e.preventDefault();
+      openHelp();
+    } else if (k === ' ' || k === 'k') {
+      e.preventDefault();
+      setPlaying(!state.playing);
+    } else if (e.key === ',') {
+      e.preventDefault();
+      setPlaying(false);
+      seekTo(state.t - 1 / 30);
+    } else if (e.key === '.') {
+      e.preventDefault();
+      setPlaying(false);
+      seekTo(state.t + 1 / 30);
+    } else if (k === 'x') {
+      $('chk-xray').checked = !state.xray;
+      $('chk-xray').dispatchEvent(new Event('change'));
+    } else if (k === 'e') {
+      $('chk-explode').checked = !state.explode;
+      $('chk-explode').dispatchEvent(new Event('change'));
+    } else if (k === 'm') {
+      $('chk-sound').checked = !state.sound;
+      $('chk-sound').dispatchEvent(new Event('change'));
+    } else if (/^[1-8]$/.test(k)) {
+      const entry = activeEntry();
+      const sc = entry && entry.scenes && entry.scenes[+k - 1];
+      if (sc) seekTo(sc.t0);
+    }
+  });
+
+  // ===== SECONDARY ANIMATION LOOP FOR EASE + SHATTER LABS =====
+  function labLoop() {
+    if (easeLoop) {
+      const v = ((performance.now() / 1000) * 0.9) % 2.6;
+      $('ease-t').value = v.toFixed(2);
+      drawEaseLab();
+    }
+    if (shState.playing) {
+      shState.u = shState.baseU + ((performance.now() - shState.perf0) / 1000) * shState.speed;
+      if (shState.u >= 1.15) {
+        shState.u = 1.15;
+        shState.playing = false;
+      }
+      $('shatter-u').value = shState.u.toFixed(2);
+      drawShatterLab();
+    }
+    requestAnimationFrame(labLoop);
+  }
+
+  // ===== INIT =====
+  ensureHelper('prequel');
+  drawEaseLab();
+  drawDiaLab();
+  drawShatterLab();
+  drawStallLab();
+  drawScore();
+  requestAnimationFrame(animTick);
+  requestAnimationFrame(labLoop);
+})();
+</script>
+</body>
+</html>

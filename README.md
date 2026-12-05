@@ -3,7 +3,7 @@
 **Build your first web app with AI — no coding experience needed.**
 
 > **→ [Open the Interactive Guide](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/gemini-guide.html)**
-> **▶ Two one-minute films:** [Part 0: why make things](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/prequel-animation.html) (for educators deciding whether to come) · [Part 1: how it works](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/promo-animation.html) (for people who signed up). Videos: [`code-aithon-why-60s.mp4`](assets/video/code-aithon-why-60s.mp4), [`code-aithon-60s.mp4`](assets/video/code-aithon-60s.mp4)
+> **▶ Two one-minute films:** [Part 0: why make things](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/prequel-animation.html) (for educators deciding whether to come) · [Part 1: how it works](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/promo-animation.html) (for people who signed up) · [Inside the Films](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/inside-the-films.html) (layer &amp; Web Audio dissection). Videos: [`code-aithon-why-60s.mp4`](assets/video/code-aithon-why-60s.mp4), [`code-aithon-60s.mp4`](assets/video/code-aithon-60s.mp4)
 
 ---
 
@@ -34,6 +34,7 @@ The process: **Research → Generate → Tweak → Deploy**
 | `promo-animation.html` | Facilitators (projected) | One-minute film, part 1: how it works. Frame it, generate, test & steer, ship. Works offline; `Space` play/pause, `R` replay, `L` loop, `F` full screen |
 | `assets/video/code-aithon-why-60s.mp4`, `code-aithon-60s.mp4` | Facilitators | The two films as 1080p videos, for Slides, Sites, email or Classroom |
 | `promo/` | Maintainers | Build scripts for both films (soundtrack, video, checks); see `promo/README.md` |
+| `inside-the-films.html` | Curious builders + Educators | Interactive making-of dissection: explode the 6 drawing layers, toggle X-ray QA boxes, scrub the synced beat score, inspect the glass shatter, and audition Web Audio cues |
 | `README.md` | Facilitators | This file — event overview, agenda, facilitation notes |
 | `superprompt.md` | Participants | The prompt to paste into Gemini before describing an app |
 | `quick-start.md` | Participants | Step-by-step walkthrough with Google Doc template |

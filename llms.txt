@@ -19,4 +19,5 @@
 - [Workshop Journey Map (guide-map.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/guide-map.html): Visual 4-phase roadmap linking every section of the guide.
 - [Part 0 Film — Why Make Things (prequel-animation.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/prequel-animation.html): One-minute offline HTML film for educators deciding whether to attend.
 - [Part 1 Film — How It Works (promo-animation.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/promo-animation.html): One-minute offline HTML film walking through frame, generate, test, and ship.
+- [Inside the Films — Layer & Audio Dissection (inside-the-films.html)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/inside-the-films.html): Interactive behind-the-scenes layer exploder, timeline scrubber, shatter lab, and Web Audio synthesizer breakdown for both films.
 - [Facilitator Guide (README.md)](https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/README.md): Event agenda, setup checklist, contingency plans, and teaching notes.
