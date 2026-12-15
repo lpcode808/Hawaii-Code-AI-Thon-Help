@@ -11,7 +11,7 @@ Open your `index.html` in **[vscode.dev](https://vscode.dev)** (free in your bro
 3. **Break it** — Change or remove one line on purpose, watch what stops working, then undo (`Ctrl/Cmd+Z`).
 4. **Reflect** — What did you ask for, what did you keep or change, and what could make it fail?
 
-> **Tip:** You can also upload your `index.html` to **Gemini Notebook (NotebookLM)** at [notebook.google.com](https://notebook.google.com) and ask *"Explain this code like I'm in 7th grade"* or generate an audio overview.
+> **Tip:** You can also upload your `index.html` to **Gemini Notebook (formerly NotebookLM)** at [notebooklm.google.com](https://notebooklm.google.com) and ask *"Explain this code like I'm in 7th grade"* or generate an audio overview.
 
 ---
 

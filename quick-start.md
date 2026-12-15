@@ -83,15 +83,15 @@ Before touching AI, write down your idea in your Google Doc.
 ### 2a. Open Gemini Canvas or Google AI Studio
 
 - **Easiest (Gemini Canvas):** Go to **[gemini.google.com](https://gemini.google.com)** → click **`+` (Upload and tools) → More tools → Canvas**
-- **More headroom (Google AI Studio Build mode):** Go to **[aistudio.google.com/build](https://aistudio.google.com/build)** (live preview + code editor + Download ZIP / GitHub sync)
-- **Single-file Chat mode (AI Studio):** Go to **[aistudio.google.com](https://aistudio.google.com/)** and start a new Chat prompt
+- **More headroom, adults 18+ only (Google AI Studio Build mode):** Go to **[aistudio.google.com/build](https://aistudio.google.com/build)** (live preview + code editor + Download ZIP / GitHub sync)
+- **Single-file Chat mode (AI Studio, 18+ only):** Go to **[aistudio.google.com](https://aistudio.google.com/)** and start a new Chat prompt
 
-Sign in with your **personal** Google account for the fewest surprises (keep real student names and private info out of prompts). Leave the default free **Gemini Flash** model selected.
+**Which account?** Students: use the account your teacher picks (often your school account, once your school turns Gemini on), and use Gemini Canvas, since Google AI Studio is only for people 18 and older. Teachers and adults: a **personal** Google account gives the fewest surprises. Everyone: keep real names and private info out of prompts. Leave the default free **Gemini Flash** model selected.
 
 ### 2b. Paste the Super Prompt + Describe Your App
 
 1. Open `superprompt.md` and copy the entire prompt in the code block
-2. Paste it into the message box, press Enter twice, and type your app description below it. Example:
+2. Paste it into the message box, press **Shift+Enter** twice to add a blank line (plain Enter sends the message), and type your app description below it. Example:
 
 > Conference app to track people I meet. Simple text inputs for name, note, and follow-up action. Add a timestamp automatically. At the end, let me copy everything to clipboard.
 
@@ -156,7 +156,7 @@ Write prompt → Generate → Test → Understand → Find problem → Improve p
 
 ### How to Ask for Improvements
 
-Go back to AI Studio and ask Gemini to fix or add things. **Be specific. Change one thing at a time.**
+Go back to your Gemini chat (Canvas, or AI Studio for adults) and ask it to fix or add things. **Be specific. Change one thing at a time.**
 
 **To fix a bug:**
 > The "add entry" button doesn't do anything when I click it. Fix just this issue. Here's my current code: [paste your code]
@@ -202,7 +202,7 @@ After each new version of the code:
 - Or ask: "Continue from where you left off — the code got cut off."
 
 ### "I want to start completely over"
-- Start a new AI Studio chat (don't reuse the same one)
+- Start a new Gemini chat (don't reuse the same one)
 - Paste the super prompt again
 - Describe the same app but differently, or try a new idea
 

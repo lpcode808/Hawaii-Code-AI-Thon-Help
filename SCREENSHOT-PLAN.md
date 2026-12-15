@@ -3,7 +3,7 @@
 > **If you are the browser/screenshot agent, start here:**
 > 1. Read Section 1 (Standards) and run Section 2 (6-point Pre-Flight Verification) in a live browser.
 > 2. Capture the **19 wired shots** (`A1–A6`, `B1–B5`, `C1–C3`, `D1–D5`; plus optional `C4`) into `assets/screenshots/`.
-> 3. Replace all **19** `<figure class="guide-shot placeholder" data-shot="...">` blocks in `gemini-guide.html` (`rg -n 'data-shot=' gemini-guide.html` lists all 19) with live `<img>` figures.
+> 3. Replace all **19** `<figure class="guide-shot placeholder" data-shot="...">` blocks in `gemini-guide.html` (`rg -n 'data-shot=' gemini-guide.html` lists all 19) with live `<img>` figures. Placeholders are hidden from participants; open the guide with `?shots=1` (e.g. `gemini-guide.html?shots=1#canvas-step-1`) to see every empty slot. A figure without the `placeholder` class always shows.
 > 4. Sync any changed Google/GitHub button labels across `gemini-guide.html`, `deploy-guide.md`, `quick-start.md`, and `superprompt.md`.
 > 5. Fill in Section 5 (Observed UI Log) and verify `gemini-guide.html` across all **3 themes** (`Studio`, `Paper Press`, `Arcade Lab`) on desktop (`1440px`) and mobile (`390px`).
 >

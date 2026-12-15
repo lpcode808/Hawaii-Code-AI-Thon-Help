@@ -44,13 +44,13 @@ GitHub Pages gives you a permanent URL that's faster and works reliably with `lo
 
 > **Using AI Studio Build mode?** You can skip steps 2–3 below by opening **Settings → GitHub** inside AI Studio to create a repo and push your code directly, then turn on GitHub Pages in step 4.
 
-**You need**: A free GitHub account — sign up at [github.com](https://github.com)
+**You need**: A free GitHub account — sign up at [github.com](https://github.com). You must be 13 or older. **Students:** check with your teacher before you sign up. Your site will be public, and your school may already have a GitHub plan for your class.
 
 ### Steps (No Terminal Required)
 
 **1. Create a GitHub account** (if you don't have one)
    - Go to [github.com/signup](https://github.com/signup)
-   - Use a personal email (not school/work)
+   - Teachers and adults: use a personal email (not school/work). Students: use the email your teacher tells you to
    - Choose a username you'll keep — it becomes part of your URL
 
 **2. Create a new repository**

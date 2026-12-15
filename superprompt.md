@@ -7,8 +7,8 @@ This is what you paste into **Gemini Canvas** or **Google AI Studio** before des
 ## Step 1: Open Gemini Canvas or AI Studio
 
 - **Gemini Canvas (easiest):** Go to **[gemini.google.com](https://gemini.google.com)** → click **`+` (Upload and tools) → More tools → Canvas**
-- **Google AI Studio (more headroom):** Go to **[aistudio.google.com/build](https://aistudio.google.com/build)** (Build mode with live preview) or **[aistudio.google.com](https://aistudio.google.com/)** (Chat mode for a single offline HTML file)
-- Sign in with a **personal Google account** for the fewest surprises (school/HIDOE accounts may restrict public links or AI Studio — never put real student names or private data in prompts).
+- **Google AI Studio (more headroom, adults 18+ only):** Go to **[aistudio.google.com/build](https://aistudio.google.com/build)** (Build mode with live preview) or **[aistudio.google.com](https://aistudio.google.com/)** (Chat mode for a single offline HTML file)
+- **Which account?** Students: use the account your teacher picks, and use Gemini Canvas. Teachers and adults: a **personal Google account** gives the fewest surprises (school/HIDOE accounts may block public links). Never put real student names or private data in prompts.
 
 ---
 
@@ -54,7 +54,7 @@ What app would you like to build today?
 
 ## Step 3: Describe Your App
 
-After pasting the prompt above, type your app description **in the same message box** before hitting send. Or send the prompt first, then type your description in the next message.
+After pasting the prompt above, press **Shift+Enter** twice for a blank line (plain Enter sends the message) and type your app description **in the same message box** before hitting send. Or send the prompt first, then type your description in the next message.
 
 Keep your description short and specific. Examples:
 
