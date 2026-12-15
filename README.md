@@ -80,6 +80,11 @@ The process: **Research → Generate → Tweak → Deploy**
 **2. Share the guide**
    - Best: share the link to `gemini-guide.html` (works on any device with a browser)
    - Backup: copy `superprompt.md` text into a shared Google Doc
+   - **Answer questions with a link.** Every step, fix and share option has its own address that opens it directly, already expanded:
+     - `gemini-guide.html#fix-buttons-dead`, `#fix-sites-blank`, `#fix-blank-offline`, `#fix-start-over`, `#rescue-school-account`, `#rescue-usage-limit`
+     - `#canvas-step-1` … `#canvas-step-5`, `#studio-step-1` … `#studio-step-5`, `#share-google-sites`, `#share-classroom`, `#share-github-pages`
+     - `gemini-guide.html?q=download` opens the search with that word already typed in
+     - `gemini-guide.html?path=studio` shows the AI Studio steps instead of Canvas
 
 **3. Test the flow yourself**
    - Build the conference contact tracker example from `superprompt.md`
