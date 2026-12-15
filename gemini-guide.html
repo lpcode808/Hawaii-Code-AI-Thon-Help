@@ -1314,36 +1314,272 @@
             margin: 0.5rem 0 1.25rem;
         }
 
-        .hero-map-wrap {
-            margin-top: 1.25rem;
-            margin-bottom: 0;
+        /* ===== FRONT DOOR: START, SEARCH, JUMP-TO DOORS ===== */
+        .start-row {
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: stretch;
             flex-wrap: wrap;
-            gap: 6px 10px;
+            gap: 12px;
+            margin-top: 1.6rem;
         }
 
-        .hero-map-link {
+        .start-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            font-family: var(--font-display);
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: var(--text-muted);
-            text-decoration: none;
-            padding: 5px 12px;
+            gap: 8px;
+            padding: 11px 24px;
             border-radius: 999px;
-            border: 1px solid transparent;
-            transition: color 0.18s, border-color 0.18s, background 0.18s;
+            background: var(--accent-blue);
+            color: #ffffff;
+            font-family: var(--font-display);
+            font-size: 0.98rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(66, 133, 244, 0.28);
+            transition: transform 0.15s, box-shadow 0.15s;
         }
 
-        .hero-map-link:hover {
-            color: var(--link);
-            border-color: var(--border);
-            background: var(--bg-secondary);
+        .start-btn:hover {
             text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(66, 133, 244, 0.36);
+        }
+
+        .hero-search {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 270px;
+            padding: 10px 12px 10px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            text-align: left;
+            cursor: text;
+            transition: border-color 0.15s, color 0.15s;
+        }
+
+        .hero-search:hover { border-color: var(--accent-blue); color: var(--text-secondary); }
+        .hero-search svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .hero-search-text { flex: 1; }
+        .hero-search kbd, .toc-search kbd { font-size: 0.7rem; padding: 1px 7px; color: var(--text-muted); }
+
+        .doors {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 1.2rem;
+        }
+
+        .doors-label {
+            width: 100%;
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .door {
+            --door-accent: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 500;
+            line-height: 1.4;
+            text-decoration: none;
+            transition: border-color 0.15s, color 0.15s, background 0.15s;
+        }
+
+        .door svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--door-accent); }
+        .door:hover { border-color: var(--door-accent); color: var(--text-primary); background: var(--bg-secondary); text-decoration: none; }
+        .door-yellow { --door-accent: var(--accent-yellow); }
+        .door-red { --door-accent: var(--accent-red); }
+        .door-green { --door-accent: var(--accent-green); }
+        .door-purple { --door-accent: var(--accent-purple); }
+        .door-teal { --door-accent: var(--accent-teal); }
+
+        @media (max-width: 600px) {
+            .start-row { flex-direction: column; align-items: stretch; }
+            .start-btn { justify-content: center; }
+            .hero-search { min-width: 0; }
+            .door { font-size: 0.8rem; padding: 6px 12px; }
+        }
+
+        /* TOC search box + phase labels */
+        .toc-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 12px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-muted);
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            text-align: left;
+            cursor: text;
+        }
+
+        .toc-search:hover { border-color: var(--accent-blue); color: var(--text-secondary); }
+        .toc-search svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .toc-search span { flex: 1; }
+
+        .toc-group {
+            font-family: var(--font-display);
+            font-size: 0.66rem;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 14px 8px 4px;
+        }
+
+        .toc-group:first-child { padding-top: 2px; }
+
+        /* Deep-link + search arrival highlight */
+        [id] { scroll-margin-top: 24px; }
+
+        .flash-target {
+            animation: flash-target 2.2s ease-out;
+            border-radius: 6px;
+        }
+
+        @keyframes flash-target {
+            0%, 35% { box-shadow: 0 0 0 3px var(--accent-yellow); }
+            100% { box-shadow: 0 0 0 3px transparent; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .flash-target { animation: none; outline: 3px solid var(--accent-yellow); outline-offset: 2px; }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Search results: groups, breadcrumbs, best matches */
+        .search-group-label {
+            font-family: var(--font-display);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 10px 14px 4px;
+        }
+
+        button.search-result-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            border: none;
+            background: none;
+            color: inherit;
+            font: inherit;
+        }
+
+        .search-result-item.quick {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quick-icon {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(66, 133, 244, 0.14);
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+        }
+
+        .quick-text { flex: 1; min-width: 0; }
+        .quick-title, .quick-desc { display: block; }
+        .quick-icon[data-cat="fix"] { color: var(--accent-red); background: rgba(234, 67, 53, 0.14); }
+        .quick-icon[data-cat="share"] { color: var(--accent-green); background: rgba(52, 168, 83, 0.14); }
+        .quick-icon[data-cat="idea"], .quick-icon[data-cat="film"] { color: var(--accent-yellow); background: rgba(251, 188, 4, 0.14); }
+        .quick-icon[data-cat="learn"] { color: var(--accent-teal); background: rgba(92, 184, 178, 0.14); }
+        .quick-icon[data-cat="code"] { color: var(--accent-purple); background: rgba(179, 157, 219, 0.16); }
+
+        @media (hover: none) {
+            .hero-search kbd, .toc-search kbd, .search-hint, .search-footer span:last-child { display: none; }
+        }
+
+        .quick-title {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .quick-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .search-crumb {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-note {
+            padding: 8px 14px 2px;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .search-note em { color: var(--accent-yellow); font-style: normal; font-weight: 600; }
+
+        .search-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 16px;
+            border-top: 1px solid var(--border);
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .search-footer kbd { font-size: 0.65rem; padding: 0 5px; }
+
+        @media (max-width: 600px) {
+            #search-modal { padding-top: 10px; }
+            .search-content { max-width: calc(100vw - 20px); }
+            .search-results { max-height: 62vh; max-height: 62dvh; }
+            .search-footer span:last-child { display: none; }
         }
 
         /* Focus accessibility */
@@ -1581,6 +1817,9 @@
             color: #92400e;
         }
 
+        html[data-theme="paper"] .start-btn { box-shadow: 0 6px 18px rgba(200, 75, 49, 0.22); }
+        html[data-theme="paper"] .quick-icon[data-cat="start"] { background: rgba(200, 75, 49, 0.1); }
+
         html[data-theme="paper"] .fab {
             box-shadow: 0 4px 12px rgba(28, 25, 23, 0.16);
         }
@@ -1673,6 +1912,13 @@
             font-weight: 700;
         }
 
+        html[data-theme="arcade"] .start-btn,
+        html[data-theme="arcade"] .start-btn:hover {
+            color: #0b0e14;
+            font-weight: 700;
+            box-shadow: 3px 3px 0 rgba(163, 230, 53, 0.35);
+        }
+
         html[data-theme="arcade"] .film-link-btn.primary:hover {
             color: #0b0e14;
         }
@@ -1713,6 +1959,11 @@
     <div id="toc-panel">
         <div class="toc-header">
             <div class="toc-title">Contents</div>
+            <button type="button" class="toc-search" id="toc-search" aria-label="Search the guide">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <span>Search</span>
+                <kbd>/</kbd>
+            </button>
         </div>
         <nav id="toc-nav"></nav>
     </div>
@@ -1753,14 +2004,26 @@
                     No coding experience
                 </span>
             </div>
-            <p class="hero-map-wrap">
-                <a href="guide-map.html" class="hero-map-link">View as Journey Map &rarr;</a>
-                <a href="#level-up" class="hero-map-link">Using GitHub or a coding agent? Level Up &rarr;</a>
-            </p>
+            <div class="start-row">
+                <a href="#how-it-works" class="start-btn">Start here <span aria-hidden="true">&rarr;</span></a>
+                <button type="button" class="hero-search" id="hero-search" aria-label="Search the guide" title="Search (/ or ⌘K)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <span class="hero-search-text">Search: try &ldquo;blank screen&rdquo;</span>
+                    <kbd>/</kbd>
+                </button>
+            </div>
+            <nav class="doors" aria-label="Jump to what you need">
+                <span class="doors-label">Or jump to what you need</span>
+                <a class="door door-yellow" href="#app-ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>I need an idea</a>
+                <a class="door door-red" href="#troubleshooting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Something broke</a>
+                <a class="door door-green" href="#share-your-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Share my app</a>
+                <a class="door door-purple" href="#level-up" title="GitHub, VS Code and coding-agent fast lanes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg>I already code</a>
+                <a class="door door-teal" href="guide-map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/></svg>See the map</a>
+            </nav>
         </div>
 
         <!-- TWO 60-SECOND FILMS (COLLAPSED BY DEFAULT) -->
-        <section class="films-strip" aria-label="Two one-minute films">
+        <section class="films-strip" id="films" aria-label="Two one-minute films">
             <div class="films-strip-label">Watch in 60 seconds</div>
             <div class="films-stack">
                 <details class="film-toggle film-part0" id="film-part-0">
@@ -1815,7 +2078,7 @@
         </section>
 
         <!-- WHAT YOU'LL DO -->
-        <h2 id="how-it-works">How It Works</h2>
+        <h2 id="how-it-works" data-toc-group="Orient">How It Works</h2>
         <p>Here's the whole process in four steps. You don't need to know how to code: describe what you want, and the AI builds it.</p>
         <ol>
             <li><strong>Describe your idea</strong> in plain English (for example, "I need a tip calculator that splits the bill")</li>
@@ -1829,7 +2092,7 @@
         <h2 id="choose-your-path">Choose Your Path</h2>
         <p><strong>Not sure which to pick? Start with Gemini Canvas.</strong> It's the easiest option and shows your app right beside the chat. You can always switch to AI Studio if you hit a free limit or want more control.</p>
 
-        <blockquote class="warning"><strong>Account tip (School / Hawaii DOE):</strong> A <strong>personal Google account</strong> gives you the fewest surprises on both tools. School / HIDOE (Google Workspace for Education) accounts can share Canvas creations to <strong>Google Classroom</strong> and export to <strong>Google Sites</strong> (where enabled by your admin), but public share links and AI Studio may still be restricted. Whatever account you use, keep real student names and private info out of your prompts.</blockquote>
+        <blockquote class="warning" id="account-tip"><strong>Account tip (School / Hawaii DOE):</strong> A <strong>personal Google account</strong> gives you the fewest surprises on both tools. School / HIDOE (Google Workspace for Education) accounts can share Canvas creations to <strong>Google Classroom</strong> and export to <strong>Google Sites</strong> (where enabled by your admin), but public share links and AI Studio may still be restricted. Whatever account you use, keep real student names and private info out of your prompts.</blockquote>
 
         <div class="path-grid">
             <div class="path-card canvas">
@@ -1865,7 +2128,7 @@
         <blockquote class="tip"><strong>Which model?</strong> Both tools default to <strong>Gemini Flash</strong>, which is free, fast, and plenty good for building apps. Stick with the default; no need to upgrade or change settings.</blockquote>
 
         <!-- THE SUPER PROMPT -->
-        <h2 id="the-super-prompt">The Super Prompt</h2>
+        <h2 id="the-super-prompt" data-toc-group="Build &amp; Tweak">The Super Prompt</h2>
         <p>This prompt tells Gemini how to behave, like a <strong>lesson plan</strong> or <strong>job description</strong>. It asks for a single <strong><span class="vocab" data-term="HTML file">HTML file</span></strong>: one plain text file your browser can open as a working app, even offline.</p>
 
         <blockquote class="tip"><strong>You do NOT need to understand the text below.</strong> It's instructions for the AI, not for you. Left on its own, Gemini Canvas usually pulls in outside styling and code libraries from the web that break without internet — these guardrails keep your app self-contained in one file. Just click "Copy" and paste the whole thing.</blockquote>
@@ -1924,7 +2187,7 @@ What app would you like to build today?</code></pre>
 
         <!-- CANVAS STEPS -->
         <div class="tab-content active" id="canvas-steps">
-            <details class="canvas-step" open>
+            <details class="canvas-step" id="canvas-step-1" open>
                 <summary><span class="step-num">1</span> Open Gemini Canvas</summary>
                 <div class="details-body">
                     <ol>
@@ -1941,7 +2204,7 @@ What app would you like to build today?</code></pre>
                 </div>
             </details>
 
-            <details class="canvas-step">
+            <details class="canvas-step" id="canvas-step-2">
                 <summary><span class="step-num">2</span> Paste the super prompt + describe your app</summary>
                 <div class="details-body">
                     <p>Paste the super prompt you copied (<a href="#the-super-prompt">from above</a>), press Enter twice, and type your app idea below it in the same message (voice-to-text works great here too). Example:</p>
@@ -1958,7 +2221,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 </div>
             </details>
 
-            <details class="canvas-step">
+            <details class="canvas-step" id="canvas-step-3">
                 <summary><span class="step-num">3</span> Test your app in Canvas</summary>
                 <div class="details-body">
                     <p>When Gemini generates your app, the <strong>Canvas panel</strong> on the right opens with a live preview:</p>
@@ -1977,7 +2240,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 </div>
             </details>
 
-            <details class="canvas-step">
+            <details class="canvas-step" id="canvas-step-4">
                 <summary><span class="step-num">4</span> Iterate in the chat (small steps)</summary>
                 <div class="details-body">
                     <p>To make changes, type what you want in the chat. <strong>One change at a time:</strong></p>
@@ -1993,7 +2256,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 </div>
             </details>
 
-            <details class="canvas-step">
+            <details class="canvas-step" id="canvas-step-5">
                 <summary><span class="step-num">5</span> Download, export, or copy your app</summary>
                 <div class="details-body">
                     <p>When you're happy with your app, get it out of Canvas (easiest on a laptop):</p>
@@ -2031,7 +2294,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
 
         <!-- AI STUDIO STEPS -->
         <div class="tab-content" id="studio-steps">
-            <details class="studio-step" open>
+            <details class="studio-step" id="studio-step-1" open>
                 <summary><span class="step-num">1</span> Open Google AI Studio</summary>
                 <div class="details-body">
                     <ol>
@@ -2047,7 +2310,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 </div>
             </details>
 
-            <details class="studio-step">
+            <details class="studio-step" id="studio-step-2">
                 <summary><span class="step-num">2</span> Describe your app and generate</summary>
                 <div class="details-body">
                     <p>Paste our <a href="#the-super-prompt">super prompt</a> and describe your app clearly in the prompt box:</p>
@@ -2061,7 +2324,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 </div>
             </details>
 
-            <details class="studio-step">
+            <details class="studio-step" id="studio-step-3">
                 <summary><span class="step-num">3</span> Test and iterate in the live preview</summary>
                 <div class="details-body">
                     <ol>
@@ -2078,7 +2341,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 </div>
             </details>
 
-            <details class="studio-step">
+            <details class="studio-step" id="studio-step-4">
                 <summary><span class="step-num">4</span> Download, export, or sync your code</summary>
                 <div class="details-body">
                     <p>Don't leave your work trapped in a browser tab. Save or sync your code before closing:</p>
@@ -2095,7 +2358,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                 </div>
             </details>
 
-            <details class="studio-step">
+            <details class="studio-step" id="studio-step-5">
                 <summary><span class="step-num">5</span> Save a copied HTML file locally (no Build mode needed)</summary>
                 <div class="details-body">
                     <p>If you copied a single <code>&lt;!DOCTYPE html&gt;</code> file and want to save it on your laptop to double-click offline:</p>
@@ -2235,42 +2498,42 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
 
         <h3 id="prompt-templates">Useful Prompt Templates</h3>
 
-        <details>
+        <details id="tpl-interview">
             <summary>Have Gemini interview you first</summary>
             <div class="details-body">
                 <pre><code>I want to build a simple single-file web app to help with [your problem]. Before writing any code, ask me 5 short questions (one at a time or in a quick list) so we can nail down the 3 core features.</code></pre>
             </div>
         </details>
 
-        <details>
+        <details id="tpl-fix-bug">
             <summary>Fix a bug</summary>
             <div class="details-body">
                 <pre><code>The [feature] isn't working. When I [do X], [Y happens] instead of [Z]. Fix just this issue, don't change anything else.</code></pre>
             </div>
         </details>
 
-        <details>
+        <details id="tpl-add-feature">
             <summary>Add a feature</summary>
             <div class="details-body">
                 <pre><code>Here's my current code: [paste]. Add [specific feature]. Keep everything else the same.</code></pre>
             </div>
         </details>
 
-        <details>
+        <details id="tpl-change-look">
             <summary>Change the look</summary>
             <div class="details-body">
                 <pre><code>Change the color scheme to dark mode with a navy background and white text. Don't change any functionality.</code></pre>
             </div>
         </details>
 
-        <details>
+        <details id="tpl-understand">
             <summary>Understand the code</summary>
             <div class="details-body">
                 <pre><code>Explain what the JavaScript section does in simple terms. I'm a complete beginner.</code></pre>
             </div>
         </details>
 
-        <details>
+        <details id="tpl-start-over">
             <summary>Start over in a fresh chat</summary>
             <div class="details-body">
                 <pre><code>Here is my working HTML app: [paste working code]. Start fresh from this version and make one change: [describe the change]. Keep everything else working.</code></pre>
@@ -2498,10 +2761,10 @@ My question / what I want to change:
         </details>
 
         <!-- DEPLOY -->
-        <h2 id="share-your-app">Share Your App Online</h2>
+        <h2 id="share-your-app" data-toc-group="Ship It">Share Your App Online</h2>
         <p>Your app works. Now <span class="vocab" data-term="deploy">put it online</span> so anyone can open it with a link.</p>
 
-        <details class="deploy-step" open>
+        <details class="deploy-step" id="share-google-sites" open>
             <summary>Option A: Google Sites — Easiest (2–5 min, no new accounts)</summary>
             <div class="details-body">
                 <p><strong>Fastest (Gemini Canvas users, 1 click):</strong></p>
@@ -2516,7 +2779,7 @@ My question / what I want to change:
                     <figcaption>Auto-created Google Sites draft opened via Gemini's <strong>Export → Google Sites</strong> with the Publish button ready.</figcaption>
                 </figure>
 
-                <blockquote class="tip"><strong>School / Hawaii DOE (Google Classroom):</strong> In Gemini Canvas, you can also click <strong>Share → Share to Classroom</strong> to attach your app straight to a Classroom post or assignment (if enabled by your school).</blockquote>
+                <blockquote class="tip" id="share-classroom"><strong>School / Hawaii DOE (Google Classroom):</strong> In Gemini Canvas, you can also click <strong>Share → Share to Classroom</strong> to attach your app straight to a Classroom post or assignment (if enabled by your school).</blockquote>
 
                 <p><strong>Manual embed (AI Studio or local <code>index.html</code> files):</strong></p>
                 <ol>
@@ -2541,7 +2804,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="deploy-step">
+        <details class="deploy-step" id="share-github-pages">
             <summary>Option B: GitHub Pages — More reliable (10–15 min, needs GitHub account)</summary>
             <div class="details-body">
                 <blockquote class="tip"><strong>Using AI Studio Build mode?</strong> You can skip steps 2–3 by opening <strong>Settings → GitHub</strong> inside AI Studio to create a project and push your code directly, then turn on Pages in step 4.</blockquote>
@@ -2567,7 +2830,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="deploy-step">
+        <details class="deploy-step" id="share-send-file">
             <summary>Option C: Just send the file directly</summary>
             <div class="details-body">
                 <p>Email or AirDrop <code>index.html</code> as an attachment. Anyone can download it, double-click it, and run it offline in Chrome or Safari, or paste it into <a href="https://lpcode808.github.io/HTML-previewer" target="_blank">HTML Playground</a>. No accounts, no hosting.</p>
@@ -2587,36 +2850,36 @@ My question / what I want to change:
         </details>
 
         <!-- TROUBLESHOOTING -->
-        <h2 id="troubleshooting">Troubleshooting</h2>
+        <h2 id="troubleshooting" data-toc-group="Help &amp; Reference">Troubleshooting</h2>
 
         <h3 id="if-it-goes-sideways">If It Goes Sideways (Quick Rescue)</h3>
         <div class="mini-grid">
-            <div class="mini-card accent-red">
+            <div class="mini-card accent-red" id="rescue-context-rot">
                 <h4>It got confused (context rot)</h4>
                 <p>Each fix starts breaking things that used to work? Copy your last working code into a <strong>brand-new chat</strong> and ask for one change from there.</p>
             </div>
-            <div class="mini-card accent-yellow">
+            <div class="mini-card accent-yellow" id="rescue-usage-limit">
                 <h4>It stopped answering (usage limit)</h4>
                 <p>Canvas free limits refresh every 5 hours. Switch to <strong><a href="https://aistudio.google.com/build" target="_blank">Google AI Studio</a></strong> (or pair up with a neighbor) and paste your working code to keep going.</p>
             </div>
-            <div class="mini-card accent-blue">
+            <div class="mini-card accent-blue" id="rescue-school-account">
                 <h4>Gemini is off on my school/HIDOE account</h4>
                 <p>Open an incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with a <strong>personal Gmail</strong>. Keep real student names and private info out of prompts.</p>
             </div>
-            <div class="mini-card accent-teal">
+            <div class="mini-card accent-teal" id="rescue-phone">
                 <h4>I'm on a phone</h4>
                 <p>You can build and test in Gemini on your phone, then download or export the final file from a laptop or Chromebook later for full editing controls.</p>
             </div>
         </div>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-no-idea">
             <summary>I have no idea what to build</summary>
             <div class="details-body">
                 <p>Check the <a href="#app-ideas">App Ideas table</a> above for starter projects by category, or ask Gemini to <strong>interview you</strong> with 5 quick questions about a daily annoyance.</p>
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-opened-as-text">
             <summary>File opened as text, not a web page</summary>
             <div class="details-body">
                 <ul>
@@ -2628,7 +2891,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-blank-offline">
             <summary>App looks plain or blank without internet</summary>
             <div class="details-body">
                 <p>The app is loading something from the web (such as styling, icons, or React). Paste this prompt into Gemini — along with your HTML code if you're in a new chat — to make it work offline:</p>
@@ -2636,7 +2899,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-buttons-dead">
             <summary>App doesn't do anything when I click buttons</summary>
             <div class="details-body">
                 <ul>
@@ -2652,7 +2915,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-cut-off">
             <summary>Gemini stopped generating partway through</summary>
             <div class="details-body">
                 <ul>
@@ -2662,7 +2925,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-sites-blank">
             <summary>Google Sites shows a blank app</summary>
             <div class="details-body">
                 <ul>
@@ -2674,7 +2937,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-pages-404">
             <summary>GitHub Pages shows 404</summary>
             <div class="details-body">
                 <ul>
@@ -2685,7 +2948,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-start-over">
             <summary>I want to start completely over</summary>
             <div class="details-body">
                 <ul>
@@ -2696,7 +2959,7 @@ My question / what I want to change:
             </div>
         </details>
 
-        <details class="troubleshoot">
+        <details class="troubleshoot" id="fix-stuck">
             <summary>I'm completely stuck and nothing is working</summary>
             <div class="details-body">
                 <p>Start fresh with the simplest possible test:</p>
@@ -2921,18 +3184,18 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
     <!-- Search Modal -->
     <div id="search-modal" class="modal-hidden">
         <div class="search-backdrop" id="search-backdrop"></div>
-        <div class="search-content">
+        <div class="search-content" role="dialog" aria-modal="true" aria-label="Search the guide">
             <div class="search-input-wrapper">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input type="text" id="search-input" placeholder="Search this guide..." autocomplete="off">
+                <input type="text" enterkeyhint="search" id="search-input" placeholder="Type a few words, e.g. blank screen" autocomplete="off" spellcheck="false" aria-label="Search the guide" aria-controls="search-results">
                 <span class="search-hint">ESC</span>
                 <button id="search-close" aria-label="Close search">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div id="search-results" class="search-results">
-                <div class="search-empty">Type to search across the entire guide</div>
-            </div>
+            <div id="search-results" class="search-results"></div>
+            <div class="search-footer"><span>Works offline · words in any order</span><span><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open</span></div>
+            <div id="search-status" class="sr-only" aria-live="polite"></div>
         </div>
     </div>
 
@@ -2941,7 +3204,7 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
         <div class="search-backdrop" id="shortcuts-backdrop"></div>
         <div class="shortcuts-content">
             <h3>Keyboard Shortcuts</h3>
-            <div class="shortcut-row"><span>Search</span><kbd>⌘K</kbd></div>
+            <div class="shortcut-row"><span>Search</span><span><kbd>/</kbd> or <kbd>⌘K</kbd></span></div>
             <div class="shortcut-row"><span>Toggle contents</span><kbd>T</kbd></div>
             <div class="shortcut-row"><span>Show shortcuts</span><kbd>⌘/</kbd></div>
             <div class="shortcut-row"><span>Close / back</span><kbd>Esc</kbd></div>
@@ -2976,7 +3239,7 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
                 const id = heading.id;
 
                 if (level === 'h2') {
-                    currentSection = { id, text, children: [] };
+                    currentSection = { id, text, group: heading.dataset.tocGroup || '', children: [] };
                     toc.push(currentSection);
                 } else if (level === 'h3' && currentSection) {
                     currentSection.children.push({ id, text });
@@ -2986,6 +3249,7 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             let html = '';
             toc.forEach(section => {
                 const hasChildren = section.children.length > 0;
+                if (section.group) html += `<div class="toc-group">${escapeHtml(section.group)}</div>`;
                 html += `<div class="toc-section">`;
                 html += `<div class="toc-h2${hasChildren ? ' has-children' : ''}">`;
                 html += `<a href="#${section.id}" data-id="${section.id}">${section.text}</a>`;
@@ -3158,40 +3422,155 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             });
         });
 
-        // ===== SEARCH =====
-        let searchResultsData = [];
-        let selectedSearchIndex = -1;
-
-        function openSearch() {
-            searchModal.classList.remove('modal-hidden');
-            searchInput.value = '';
-            searchInput.focus();
-            searchResults.innerHTML = '<div class="search-empty">Type to search across the entire guide</div>';
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeSearch() {
-            searchModal.classList.add('modal-hidden');
-            document.body.style.overflow = '';
-        }
-
-        function findParentSection(el) {
-            let node = el;
-            while (node && node !== mainContent) {
-                if (node.previousElementSibling && (node.previousElementSibling.tagName === 'H2' || node.previousElementSibling.tagName === 'H3')) {
-                    return node.previousElementSibling.textContent.trim();
-                }
-                node = node.parentElement;
+        // ===== DEEP LINKS: open the right tab and fold, then highlight =====
+        function revealTarget(el) {
+            const tab = el.closest('.tab-content');
+            if (tab && !tab.classList.contains('active')) activateTab(tab.id);
+            let d = el.tagName === 'DETAILS' ? el : el.closest('details');
+            while (d) {
+                d.open = true;
+                d = d.parentElement ? d.parentElement.closest('details') : null;
             }
-            // Fallback: find closest preceding h2
-            const allH2 = [...mainContent.querySelectorAll('h2')];
-            for (let i = allH2.length - 1; i >= 0; i--) {
-                if (allH2[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) {
-                    return allH2[i].textContent.trim();
-                }
-            }
-            return 'Introduction';
         }
+
+        function flashTarget(el) {
+            el.classList.remove('flash-target');
+            void el.offsetWidth;
+            el.classList.add('flash-target');
+            setTimeout(() => el.classList.remove('flash-target'), 2300);
+        }
+
+        function goToElement(el, opts) {
+            opts = opts || {};
+            revealTarget(el);
+            requestAnimationFrame(() => {
+                el.scrollIntoView({ block: opts.center ? 'center' : 'start' });
+                if (opts.flash !== false) flashTarget(el);
+            });
+        }
+
+        function goToHash(flash) {
+            let id = '';
+            try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+            if (!id) return;
+            const el = document.getElementById(id);
+            if (!el || !mainContent.contains(el)) return;
+            goToElement(el, { flash: flash !== false && !/^H[23]$/.test(el.tagName) });
+        }
+
+        window.addEventListener('hashchange', () => goToHash());
+
+        // ===== SEARCH (offline: any word order, beginner synonyms, typo fixes, hand-picked best answers) =====
+        const SEARCH_SELECTOR = 'h2, h3, h4, p, li, td, summary, pre, blockquote, .glossary-term, .glossary-def';
+        const TYPE_WEIGHT = { H2: 50, H3: 40, SUMMARY: 34, H4: 28, TD: 14, LI: 12, P: 12, BLOCKQUOTE: 12, PRE: 6 };
+
+        // Words that never narrow anything down
+        const STOP_WORDS = new Set(('a an and or the to of in on at for with from by my me mine i im ive id it its is are was be ' +
+            'do does did how what why where when which who can could should would will this that these those ' +
+            'you your we our us so if then just please there here app apps').split(' '));
+        // Extra words skipped in full-text matching (still count toward best answers)
+        const SOFT_WORDS = new Set('doesn don isn didn won cant work works working get make want need use using help thing stuff'.split(' '));
+
+        // Beginner words → words the guide actually uses
+        const SYNONYMS = {
+            broken: ['broken', 'fix', 'error', 'bug'], broke: ['broken', 'fix', 'error', 'bug'],
+            bug: ['bug', 'error', 'fix'], glitch: ['bug', 'error', 'fix'], crash: ['crash', 'error', 'blank'],
+            error: ['error', 'console'],
+            publish: ['publish', 'share', 'deploy', 'online'], post: ['post', 'publish', 'share'],
+            host: ['host', 'deploy', 'pages', 'sites'], online: ['online', 'publish', 'share'],
+            website: ['website', 'site', 'pages', 'online'], web: ['web', 'site', 'online'],
+            url: ['url', 'link', 'address'], link: ['link', 'url'],
+            save: ['save', 'download', 'export', 'localstorage'], download: ['download', 'save', 'export', 'zip'],
+            keep: ['keep', 'save', 'download'],
+            idea: ['idea', 'inspiration'], inspiration: ['inspiration', 'idea'],
+            blank: ['blank', 'empty', 'white'], empty: ['empty', 'blank'],
+            school: ['school', 'hidoe', 'workspace', 'education'], hidoe: ['hidoe', 'school', 'doe'],
+            limit: ['limit', 'quota', 'paus'], quota: ['quota', 'limit'],
+            phone: ['phone', 'mobile', 'iphone', 'android'], mobile: ['mobile', 'phone'],
+            ipad: ['ipad', 'tablet', 'phone'], tablet: ['tablet', 'phone'],
+            undo: ['undo', 'version', 'redo'], restart: ['start over', 'new chat', 'fresh', 'restart'],
+            reset: ['reset', 'start over', 'fresh'], redo: ['redo', 'undo', 'start over'],
+            teacher: ['teacher', 'educator', 'classroom'], student: ['student', 'classroom'],
+            privacy: ['privacy', 'private', 'pii'], private: ['private', 'privacy', 'pii'],
+            agent: ['agent', 'claude', 'codex', 'cursor'],
+            look: ['look', 'style', 'color', 'design'], style: ['style', 'look', 'color', 'css'],
+            color: ['color', 'colour', 'style'], colour: ['colour', 'color'], design: ['design', 'look', 'style'],
+            change: ['change', 'tweak', 'edit', 'iterat'], improve: ['improve', 'iterat', 'better'],
+            edit: ['edit', 'change', 'tweak'], tweak: ['tweak', 'change', 'edit'],
+            offline: ['offline', 'internet', 'wifi'], wifi: ['wifi', 'internet', 'offline'], internet: ['internet', 'offline', 'wifi'],
+            word: ['word', 'term', 'glossary'], mean: ['mean', 'glossary', 'definition'], definition: ['definition', 'glossary'],
+            coach: ['coach', 'tutor'], tutor: ['tutor', 'coach'],
+            explain: ['explain', 'understand', 'tour'], understand: ['understand', 'explain'],
+            begin: ['begin', 'start', 'first'],
+            video: ['video', 'film'], film: ['film', 'video'], movie: ['film', 'video'],
+            chromebook: ['chromebook', 'laptop'], laptop: ['laptop', 'computer', 'chromebook']
+        };
+
+        // Hand-picked best answers: shown above full-text results when their keywords match
+        const QUICK = [
+            { id: 'how-it-works', cat: 'start', t: 'Start here: how it works', d: 'The whole process in 4 plain-English steps.', k: 'start begin new beginner first overview basics steps intro' },
+            { id: 'the-super-prompt', cat: 'start', t: 'Copy the Super Prompt', d: 'Paste it into Gemini before you describe your app.', k: 'super prompt superprompt copy paste first message instructions' },
+            { id: 'choose-your-path', cat: 'start', t: 'Canvas or AI Studio? Pick a tool', d: 'Not sure? Start with Gemini Canvas.', k: 'canvas studio aistudio which tool difference choose pick path versus vs compare' },
+            { id: 'canvas-step-1', cat: 'start', t: 'Open Gemini Canvas', d: 'Step 1 on the Canvas path.', k: 'open canvas gemini where find turn on tools' },
+            { id: 'rescue-school-account', cat: 'fix', t: 'Gemini is off on my school account', d: 'Use a personal Google account in an incognito window.', k: 'school hidoe doe workspace education account blocked disabled off login sign incognito personal gmail admin' },
+            { id: 'rescue-usage-limit', cat: 'fix', t: 'Gemini stopped answering (usage limit)', d: 'Free limits refresh every 5 hours. Switch to AI Studio meanwhile.', k: 'limit quota paused stopped answering usage free tier hours wait' },
+            { id: 'fix-buttons-dead', cat: 'fix', t: "Buttons don't do anything", d: 'Check you copied all the code, then read the console.', k: 'button buttons click clicking nothing happens doesnt work not working broken dead error console bug' },
+            { id: 'fix-blank-offline', cat: 'fix', t: 'App looks plain or blank without internet', d: 'A prompt that makes it work offline.', k: 'plain ugly blank offline internet wifi styling style fonts icons tailwind react white screen' },
+            { id: 'fix-sites-blank', cat: 'fix', t: 'Google Sites shows a blank app', d: 'Try one-click Export → Google Sites.', k: 'sites google blank empty white embed nothing shows screen' },
+            { id: 'fix-opened-as-text', cat: 'fix', t: 'My file opens as text, not an app', d: 'Fix the file type in TextEdit or Notepad.', k: 'text code shows opened open txt textedit notepad file html extension save double click' },
+            { id: 'fix-cut-off', cat: 'fix', t: 'Gemini stopped partway through', d: 'Click Continue, or ask it to pick up where it left off.', k: 'stopped cut off partway incomplete unfinished half continue generating middle' },
+            { id: 'fix-pages-404', cat: 'fix', t: 'GitHub Pages shows 404', d: 'Check the file name and give it a few minutes.', k: '404 not found github pages missing' },
+            { id: 'rescue-context-rot', cat: 'fix', t: 'Each fix breaks something else', d: 'Copy your last working code into a brand-new chat.', k: 'confused context rot breaks breaking worse loop messed long chat' },
+            { id: 'fix-start-over', cat: 'fix', t: 'Start over in a fresh chat', d: 'New chat, super prompt, simpler description.', k: 'start over restart reset fresh new chat again redo scratch' },
+            { id: 'fix-stuck', cat: 'fix', t: "I'm stuck and nothing works", d: 'A 1-minute "Hello" test shows whether the tool works.', k: 'stuck lost help nothing works frustrated hello test' },
+            { id: 'app-ideas', cat: 'idea', t: 'Find an app idea', d: 'Starter ideas by category, plus a fill-in-the-blank sentence.', k: 'idea ideas build make inspiration examples bored brainstorm project' },
+            { id: 'tpl-interview', cat: 'idea', t: 'Have Gemini interview you', d: 'Turn a fuzzy idea into a plan with 5 quick questions.', k: 'interview questions fuzzy plan unsure brainstorm' },
+            { id: 'iteration-tips', cat: 'learn', t: 'Change or improve my app', d: 'One change at a time, plus copy-ready prompts.', k: 'change improve tweak edit better iterate add feature reroll prompt tips' },
+            { id: 'tpl-change-look', cat: 'learn', t: 'Change the colors or look', d: 'A copy-ready prompt for restyling.', k: 'look color colour style design theme dark mode font pretty' },
+            { id: 'canvas-step-5', cat: 'share', t: 'Save or download my app (Canvas)', d: 'Download, export, or copy the code out of Canvas.', k: 'save download export keep file copy laptop canvas' },
+            { id: 'studio-step-4', cat: 'share', t: 'Download from AI Studio', d: 'Download ZIP, see versions, or sync to GitHub.', k: 'download zip export save github sync studio versions' },
+            { id: 'share-google-sites', cat: 'share', t: 'Share a link with Google Sites', d: 'Easiest: Export → Google Sites, then Publish.', k: 'share publish online link website url post sites put web anyone' },
+            { id: 'share-classroom', cat: 'share', t: 'Share to Google Classroom', d: 'Share → Share to Classroom from Gemini Canvas.', k: 'classroom share students assign teacher school' },
+            { id: 'share-github-pages', cat: 'share', t: 'Publish on GitHub Pages', d: 'Free hosting with your own github.io link.', k: 'github pages publish host repo repository' },
+            { id: 'understand-your-code', cat: 'learn', t: 'Understand the code Gemini wrote', d: 'Quick moves and 3 prompts that explain your app.', k: 'understand explain learn code how does work read tour tutor' },
+            { id: 'ai-workshop-coach', cat: 'learn', t: 'Get a patient AI coach', d: 'One prompt that walks you through the whole workshop.', k: 'coach tutor help guide walk self paced companion teacher prep' },
+            { id: 'glossary', cat: 'learn', t: 'What does this word mean?', d: 'HTML, CSS, deploy, repository and more in plain English.', k: 'glossary word mean meaning definition term vocabulary html css javascript deploy repository repo commit localhost' },
+            { id: 'account-tip', cat: 'learn', t: 'Keep student info private', d: 'Never put real student names or private info in prompts.', k: 'privacy private pii student names safe safety personal information data' },
+            { id: 'rescue-phone', cat: 'learn', t: 'Building on a phone', d: 'Build and test on your phone; finish on a laptop.', k: 'phone mobile iphone android tablet ipad' },
+            { id: 'level-up', cat: 'code', t: 'Using GitHub or a coding agent', d: 'Fast lanes for GitHub, VS Code, and terminal agents.', k: 'github agent agents claude codex cursor terminal advanced level vscode' },
+            { id: 'films', cat: 'film', t: 'Watch the 1-minute films', d: 'Why make things, and how the workshop works.', k: 'video film watch minute promo why trailer' }
+        ];
+        const POPULAR = ['how-it-works', 'fix-buttons-dead', 'rescue-school-account', 'share-google-sites', 'app-ideas', 'canvas-step-5', 'fix-start-over'];
+        const QUICK_ICONS = {
+            start: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+            fix: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+            share: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+            idea: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
+            learn: '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
+            code: '<path d="M4 17l6-6-6-6M12 19h8"/>',
+            film: '<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>'
+        };
+
+        // Light stemming so "sharing", "buttons", "copied" find "share", "button", "copy"
+        function stem(w) {
+            if (w.length > 4 && /ie[sd]$/.test(w)) return w.slice(0, -3) + 'y';
+            let s = w;
+            if (w.length > 5 && w.endsWith('ing')) s = w.slice(0, -3);
+            else if (w.length > 4 && w.endsWith('ed')) s = w.slice(0, -2);
+            else if (w.length > 4 && /(ss|x|z|ch|sh)es$/.test(w)) s = w.slice(0, -2);
+            else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) s = w.slice(0, -1);
+            if (s !== w && /([b-df-hj-km-np-tv-z])\1$/.test(s) && !/(ll|ss|zz)$/.test(s)) s = s.slice(0, -1);
+            return s.length >= 3 ? s : w;
+        }
+
+        QUICK.forEach(q => {
+            const words = (q.k + ' ' + q.t).toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !STOP_WORDS.has(w));
+            q.rawWords = words;
+            q.words = [...new Set(words.map(stem))];
+            q.kwText = ' ' + (q.k + ' ' + q.t).toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+        });
+        const QUICK_BY_ID = {};
+        QUICK.forEach(q => { QUICK_BY_ID[q.id] = q; });
 
         function escapeHtml(str) {
             const div = document.createElement('div');
@@ -3199,119 +3578,381 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             return div.innerHTML;
         }
 
-        function performSearch(query) {
-            if (!query.trim()) {
-                searchResults.innerHTML = '<div class="search-empty">Type to search across the entire guide</div>';
-                searchResultsData = [];
-                selectedSearchIndex = -1;
-                return;
+        function escapeRegex(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // Text an element shows itself, not counting nested searchable elements or Copy buttons
+        function ownText(el) {
+            let out = '';
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                const parent = node.parentElement;
+                if (!parent || parent.closest('button')) continue;
+                if (parent.closest(SEARCH_SELECTOR) !== el) continue;
+                out += node.nodeValue;
             }
+            return out.replace(/\s+/g, ' ').trim();
+        }
 
-            const results = [];
-            const searchable = mainContent.querySelectorAll('h2, h3, p, li, td, summary, pre');
-            const lower = query.toLowerCase();
+        function summaryLabel(summary, max) {
+            const num = summary.querySelector('.step-num');
+            const tag = summary.querySelector('.level-up-tag');
+            let text = summary.textContent.replace(/\s+/g, ' ').trim();
+            if (num) {
+                const n = num.textContent.trim();
+                text = 'Step ' + n + ': ' + text.slice(n.length).trim();
+            } else if (tag) {
+                const t = tag.textContent.trim();
+                text = t + ': ' + text.slice(t.length).trim();
+            }
+            if (!max) return text;
+            return text.length > max ? text.slice(0, max - 3) + '…' : text;
+        }
 
-            searchable.forEach(el => {
-                const text = el.textContent;
-                const idx = text.toLowerCase().indexOf(lower);
-                if (idx === -1) return;
+        function buildCrumb(el) {
+            const parts = [];
+            const tab = el.closest('.tab-content');
+            if (tab) {
+                const btn = document.querySelector(`.tab-btn[data-tab="${tab.id}"]`);
+                if (btn) parts.push(btn.textContent.replace(/\s*\(.*\)\s*$/, '').trim());
+            }
+            const details = el.closest('details');
+            if (details && el.tagName !== 'SUMMARY') {
+                const summary = details.querySelector(':scope > summary');
+                if (summary) parts.push(summaryLabel(summary, 70));
+            } else if (!details) {
+                const card = el.closest('.mini-card, .path-card, .glossary-item');
+                const head = card && card.querySelector('h3, h4, .glossary-term');
+                if (head && head !== el) parts.push(head.textContent.trim());
+            }
+            return parts.join(' › ');
+        }
 
-                const section = findParentSection(el);
-                const start = Math.max(0, idx - 40);
-                const end = Math.min(text.length, idx + query.length + 40);
-                let ctx = text.substring(start, end);
-                if (start > 0) ctx = '...' + ctx;
-                if (end < text.length) ctx += '...';
+        let searchIndex = null;
+        let corpusText = '';
+        let vocab = null;
 
-                const mIdx = ctx.toLowerCase().indexOf(lower);
-                if (mIdx !== -1) {
-                    const before = escapeHtml(ctx.substring(0, mIdx));
-                    const match = escapeHtml(ctx.substring(mIdx, mIdx + query.length));
-                    const after = escapeHtml(ctx.substring(mIdx + query.length));
-                    ctx = before + '<mark>' + match + '</mark>' + after;
+        function buildSearchIndex() {
+            searchIndex = [];
+            const counts = new Map();
+            let section = 'Intro';
+            mainContent.querySelectorAll(SEARCH_SELECTOR).forEach(el => {
+                if (el.tagName === 'H2') section = el.textContent.trim();
+                const text = el.tagName === 'SUMMARY' && el.querySelector('.step-num, .level-up-tag') ? summaryLabel(el) : ownText(el);
+                if (!text) return;
+                const lower = text.toLowerCase();
+                const weight = el.classList.contains('glossary-term') ? 28 : (TYPE_WEIGHT[el.tagName] || 12);
+                searchIndex.push({ el, text, lower, weight, section, crumb: buildCrumb(el) });
+                (lower.match(/[a-z][a-z0-9]{3,}/g) || []).forEach(w => counts.set(w, (counts.get(w) || 0) + 1));
+            });
+            QUICK.forEach(q => q.rawWords.forEach(w => {
+                if (w.length >= 4) counts.set(w, (counts.get(w) || 0) + 1);
+            }));
+            vocab = counts;
+            corpusText = searchIndex.map(e => e.lower).join('\n') + '\n' + QUICK.map(q => q.kwText).join('\n');
+        }
+
+        function makeTerm(token) {
+            const s = stem(token);
+            const alts = new Set([s]);
+            [token, s, token.slice(0, -1)].forEach(k => {
+                if (Object.prototype.hasOwnProperty.call(SYNONYMS, k)) SYNONYMS[k].forEach(a => alts.add(a));
+            });
+            const list = [...alts];
+            return { token, alts: list, res: list.map(a => new RegExp('\\b' + escapeRegex(a))) };
+        }
+
+        // Optimal string alignment distance (catches swapped letters), with early exit
+        function editDistance(a, b, max) {
+            if (Math.abs(a.length - b.length) > max) return max + 1;
+            const d = [];
+            for (let i = 0; i <= a.length; i++) d[i] = [i];
+            for (let j = 0; j <= b.length; j++) d[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                let rowMin = Infinity;
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    let v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+                    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, d[i - 2][j - 2] + 1);
+                    d[i][j] = v;
+                    if (v < rowMin) rowMin = v;
                 }
+                if (rowMin > max) return max + 1;
+            }
+            return d[a.length][b.length];
+        }
 
-                results.push({ element: el, section, context: ctx });
+        function correctTypo(token) {
+            if (token.length < 4 || !/^[a-z]+$/.test(token)) return null;
+            const max = token.length >= 6 ? 2 : 1;
+            let best = null, bestDist = max + 1, bestCount = 0;
+            vocab.forEach((count, word) => {
+                if (Math.abs(word.length - token.length) > max) return;
+                const dist = editDistance(token, word, max);
+                if (dist < bestDist || (dist === bestDist && count > bestCount)) {
+                    best = word; bestDist = dist; bestCount = count;
+                }
             });
+            return bestDist <= max ? best : null;
+        }
 
-            searchResultsData = results;
-            selectedSearchIndex = results.length > 0 ? 0 : -1;
+        function analyzeQuery(query) {
+            const norm = query.toLowerCase().replace(/[‘’]/g, "'").trim();
+            let tokens = norm.split(/[^a-z0-9]+/).filter(t => t.length >= 2 || /\d/.test(t));
+            let corrected = false;
+            tokens = tokens.map(t => {
+                if (STOP_WORDS.has(t) || SOFT_WORDS.has(t)) return t;
+                if (makeTerm(t).res.some(r => r.test(corpusText))) return t;
+                const fixed = correctTypo(t);
+                if (fixed && fixed !== t) { corrected = true; return fixed; }
+                return t;
+            });
+            let textTokens = tokens.filter(t => !STOP_WORDS.has(t) && !SOFT_WORDS.has(t));
+            if (!textTokens.length) textTokens = tokens.filter(t => !STOP_WORDS.has(t));
+            if (!textTokens.length) textTokens = tokens;
+            return {
+                tokens,
+                corrected,
+                quickTokens: (() => {
+                    const strong = tokens.filter(t => !STOP_WORDS.has(t) && !SOFT_WORDS.has(t));
+                    return strong.length ? strong : tokens.filter(t => !STOP_WORDS.has(t));
+                })(),
+                terms: [...new Set(textTokens)].map(makeTerm),
+                phrase: textTokens.join(' ')
+            };
+        }
 
-            if (results.length === 0) {
-                searchResults.innerHTML = '<div class="search-empty">No results found</div>';
-                return;
+        function matchQuick(tokens) {
+            if (!tokens.length) return [];
+            const stems = tokens.map(stem);
+            const scored = [];
+            QUICK.forEach((q, i) => {
+                let score = 0, hits = 0;
+                stems.forEach(t => {
+                    let best = 0;
+                    q.words.forEach(w => {
+                        if (w === t) best = 1;
+                        else if (best < 0.75 && ((t.length >= 3 && w.startsWith(t)) || (w.length >= 4 && t.startsWith(w)))) best = 0.75;
+                    });
+                    if (best) { score += best; hits++; }
+                });
+                for (let j = 0; j + 1 < tokens.length; j++) {
+                    if (q.kwText.includes(' ' + tokens[j] + ' ' + tokens[j + 1] + ' ')) score += 1.5;
+                }
+                const needed = stems.length <= 2 ? stems.length : Math.ceil(stems.length / 2);
+                if (hits && hits >= needed) scored.push({ q, i, score });
+            });
+            scored.sort((a, b) => b.score - a.score || a.i - b.i);
+            return scored.slice(0, 3).map(s => s.q);
+        }
+
+        function matchText(analysis) {
+            const terms = analysis.terms;
+            if (!terms.length) return { results: [], partial: false };
+            let results = [];
+            searchIndex.forEach((entry, i) => {
+                let matched = 0, literal = 0;
+                terms.forEach(term => {
+                    if (term.res.some(r => r.test(entry.lower))) {
+                        matched++;
+                        if (term.res[0].test(entry.lower)) literal++;
+                    }
+                });
+                if (!matched) return;
+                let score = entry.weight + matched * 10 + literal * 4;
+                if (terms.length > 1 && entry.lower.includes(analysis.phrase)) score += 20;
+                score -= Math.min(entry.text.length / 300, 6);
+                results.push({ entry, i, matched, score });
+            });
+            let partial = false;
+            const full = results.filter(r => r.matched === terms.length);
+            if (full.length || terms.length === 1) {
+                results = full;
+            } else {
+                partial = true;
+                const most = Math.max(0, ...results.map(r => r.matched));
+                results = results.filter(r => r.matched === most);
+            }
+            results.sort((a, b) => b.score - a.score || a.i - b.i);
+            return { results, partial };
+        }
+
+        function highlight(slice, terms) {
+            const alts = [...new Set(terms.flatMap(t => t.alts))].sort((a, b) => b.length - a.length).map(escapeRegex);
+            if (!alts.length) return escapeHtml(slice);
+            const re = new RegExp('\\b(?:' + alts.join('|') + ')[a-z0-9]*', 'gi');
+            let out = '', last = 0, m;
+            while ((m = re.exec(slice))) {
+                out += escapeHtml(slice.slice(last, m.index)) + '<mark>' + escapeHtml(m[0]) + '</mark>';
+                last = m.index + m[0].length;
+            }
+            return out + escapeHtml(slice.slice(last));
+        }
+
+        function snippet(entry, terms) {
+            const text = entry.text;
+            let first = -1;
+            terms.forEach(t => t.res.forEach(r => {
+                const m = r.exec(entry.lower);
+                if (m && (first === -1 || m.index < first)) first = m.index;
+            }));
+            if (first === -1) first = 0;
+            let start = Math.max(0, first - 50);
+            let end = Math.min(text.length, first + 120);
+            if (start > 0) {
+                const sp = text.indexOf(' ', start);
+                if (sp !== -1 && sp < first) start = sp + 1;
+            }
+            if (end < text.length) {
+                const sp = text.lastIndexOf(' ', end);
+                if (sp > first) end = sp;
+            }
+            return (start > 0 ? '… ' : '') + highlight(text.slice(start, end), terms) + (end < text.length ? ' …' : '');
+        }
+
+        // ----- Search modal rendering -----
+        let searchItems = [];
+        let selectedSearchIndex = -1;
+        let lastFocus = null;
+        const searchStatus = document.getElementById('search-status');
+
+        function quickItemHtml(q) {
+            const idx = searchItems.push({ kind: 'quick', q }) - 1;
+            return `<button type="button" tabindex="-1" class="search-result-item quick" data-index="${idx}">
+                <span class="quick-icon" data-cat="${q.cat}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QUICK_ICONS[q.cat] || QUICK_ICONS.start}</svg></span>
+                <span class="quick-text"><span class="quick-title">${escapeHtml(q.t)}</span><span class="quick-desc">${escapeHtml(q.d)}</span></span>
+            </button>`;
+        }
+
+        function textItemHtml(r, terms) {
+            const idx = searchItems.push({ kind: 'text', entry: r.entry }) - 1;
+            const crumb = r.entry.crumb ? `<div class="search-crumb">${escapeHtml(r.entry.crumb)}</div>` : '';
+            return `<button type="button" tabindex="-1" class="search-result-item" data-index="${idx}">
+                ${crumb}<div class="search-result-context">${snippet(r.entry, terms)}</div>
+            </button>`;
+        }
+
+        function groupLabel(text) {
+            return `<div class="search-group-label">${escapeHtml(text)}</div>`;
+        }
+
+        function popularHtml(label) {
+            let html = groupLabel(label);
+            POPULAR.forEach(id => { if (QUICK_BY_ID[id]) html += quickItemHtml(QUICK_BY_ID[id]); });
+            return html;
+        }
+
+        function renderSearch(query) {
+            searchItems = [];
+            let html = '';
+            let status = '';
+
+            if (!query.trim()) {
+                html += popularHtml('Popular questions');
+                html += '<div class="search-note">Or type a few words in any order, like <em>school account</em>, <em>download</em> or <em>blank screen</em>.</div>';
+                status = 'Showing popular questions';
+            } else {
+                const analysis = analyzeQuery(query);
+                const quick = matchQuick(analysis.quickTokens);
+                const { results, partial } = matchText(analysis);
+
+                if (analysis.corrected) {
+                    html += `<div class="search-note">Showing results for <em>${escapeHtml(analysis.tokens.join(' '))}</em></div>`;
+                }
+                if (quick.length) {
+                    html += groupLabel(quick.length > 1 ? 'Best matches' : 'Best match');
+                    quick.forEach(q => { html += quickItemHtml(q); });
+                }
+                if (results.length) {
+                    if (partial) html += '<div class="search-note">Nothing has every word, so here are the closest matches.</div>';
+                    const groups = new Map();
+                    let shown = 0;
+                    results.forEach(r => {
+                        if (shown >= 24) return;
+                        if (!groups.has(r.entry.section)) groups.set(r.entry.section, []);
+                        const g = groups.get(r.entry.section);
+                        if (g.length < 4) { g.push(r); shown++; }
+                    });
+                    groups.forEach((list, section) => {
+                        html += groupLabel(section);
+                        list.forEach(r => { html += textItemHtml(r, analysis.terms); });
+                    });
+                }
+                if (!quick.length && !results.length) {
+                    html += `<div class="search-empty">No matches for &ldquo;${escapeHtml(query.trim())}&rdquo;. Try fewer or different words, or pick one of these:</div>`;
+                    html += popularHtml('Popular questions');
+                    status = 'No matches. Showing popular questions';
+                } else {
+                    status = (quick.length + results.length) + ' results';
+                }
             }
 
-            let html = '';
-            results.slice(0, 30).forEach((r, i) => {
-                html += `<div class="search-result-item${i === 0 ? ' selected' : ''}" data-index="${i}">
-                    <div class="search-result-section">${escapeHtml(r.section)}</div>
-                    <div class="search-result-context">${r.context}</div>
-                </div>`;
-            });
             searchResults.innerHTML = html;
+            searchResults.dataset.query = query;
+            searchResults.scrollTop = 0;
+            selectedSearchIndex = searchItems.length ? 0 : -1;
+            updateSearchSelection();
+            if (searchStatus) searchStatus.textContent = status;
 
             searchResults.querySelectorAll('.search-result-item').forEach(item => {
-                item.addEventListener('click', () => {
-                    const idx = parseInt(item.dataset.index);
-                    jumpToResult(idx);
-                });
+                item.addEventListener('click', () => jumpToResult(parseInt(item.dataset.index, 10)));
             });
         }
 
+        function openSearch(prefill) {
+            if (!searchIndex) buildSearchIndex();
+            if (searchModal.classList.contains('modal-hidden')) lastFocus = document.activeElement;
+            searchModal.classList.remove('modal-hidden');
+            searchInput.value = typeof prefill === 'string' ? prefill : '';
+            renderSearch(searchInput.value);
+            searchInput.focus();
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSearch(restoreFocus) {
+            searchModal.classList.add('modal-hidden');
+            document.body.style.overflow = '';
+            searchInput.blur();
+            if (restoreFocus !== false && lastFocus && lastFocus !== document.body && typeof lastFocus.focus === 'function') {
+                lastFocus.focus({ preventScroll: true });
+            }
+        }
+
         function jumpToResult(idx) {
-            const result = searchResultsData[idx];
-            if (!result) return;
-            closeSearch();
-
-            // Open parent details if collapsed
-            let el = result.element;
-            let parent = el.closest('details');
-            while (parent) {
-                parent.open = true;
-                parent = parent.parentElement.closest('details');
+            const item = searchItems[idx];
+            if (!item) return;
+            closeSearch(false);
+            if (window.innerWidth <= 900) closeTOC();
+            if (item.kind === 'quick') {
+                const el = document.getElementById(item.q.id);
+                if (!el) return;
+                try { history.replaceState(null, '', '#' + item.q.id); } catch (e) {}
+                goToElement(el, { flash: !/^H[23]$/.test(el.tagName) });
+            } else {
+                goToElement(item.entry.el, { center: true });
             }
-
-            // Make sure the right tab is showing
-            let tabContent = el.closest('.tab-content');
-            if (tabContent && !tabContent.classList.contains('active')) {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                tabContent.classList.add('active');
-                const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabContent.id}"]`);
-                if (tabBtn) tabBtn.classList.add('active');
-            }
-
-            setTimeout(() => {
-                el.scrollIntoView({ behavior: 'instant', block: 'center' });
-                el.style.outline = '2px solid var(--accent-yellow)';
-                el.style.outlineOffset = '4px';
-                el.style.borderRadius = '4px';
-                setTimeout(() => {
-                    el.style.outline = '';
-                    el.style.outlineOffset = '';
-                    el.style.borderRadius = '';
-                }, 2000);
-            }, 50);
         }
 
         function updateSearchSelection() {
             searchResults.querySelectorAll('.search-result-item').forEach((item, i) => {
-                item.classList.toggle('selected', i === selectedSearchIndex);
-                if (i === selectedSearchIndex) item.scrollIntoView({ block: 'nearest' });
+                const on = i === selectedSearchIndex;
+                item.classList.toggle('selected', on);
+                if (on) item.scrollIntoView({ block: 'nearest' });
             });
         }
 
         let searchTimeout;
         searchInput.addEventListener('input', () => {
             clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => performSearch(searchInput.value), 150);
+            searchTimeout = setTimeout(() => renderSearch(searchInput.value), 120);
         });
 
         searchInput.addEventListener('keydown', e => {
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                if (selectedSearchIndex < searchResultsData.length - 1) {
+                if (selectedSearchIndex < searchItems.length - 1) {
                     selectedSearchIndex++;
                     updateSearchSelection();
                 }
@@ -3321,35 +3962,49 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
                     selectedSearchIndex--;
                     updateSearchSelection();
                 }
-            } else if (e.key === 'Enter' && selectedSearchIndex >= 0) {
+            } else if (e.key === 'Enter') {
                 e.preventDefault();
-                jumpToResult(selectedSearchIndex);
+                clearTimeout(searchTimeout);
+                if (searchInput.value !== searchResults.dataset.query) renderSearch(searchInput.value);
+                if (selectedSearchIndex >= 0) jumpToResult(selectedSearchIndex);
             }
         });
 
-        document.getElementById('search-btn').addEventListener('click', openSearch);
-        document.getElementById('search-close').addEventListener('click', closeSearch);
-        document.getElementById('search-backdrop').addEventListener('click', closeSearch);
+        ['search-btn', 'hero-search', 'toc-search'].forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', () => openSearch());
+        });
+        document.getElementById('search-close').addEventListener('click', () => closeSearch());
+        document.getElementById('search-backdrop').addEventListener('click', () => closeSearch());
         document.getElementById('shortcuts-backdrop').addEventListener('click', () => {
             shortcutsModal.classList.add('modal-hidden');
         });
 
         // ===== KEYBOARD SHORTCUTS =====
         document.addEventListener('keydown', e => {
-            // Cmd+K search
+            const active = document.activeElement;
+            const typing = active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable);
+            const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
+            // Cmd/Ctrl+K search
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
                 openSearch();
                 return;
             }
-            // Cmd+/ shortcuts
+            // Cmd/Ctrl+/ shortcuts
             if ((e.metaKey || e.ctrlKey) && e.key === '/') {
                 e.preventDefault();
                 shortcutsModal.classList.toggle('modal-hidden');
                 return;
             }
+            // / search
+            if (e.key === '/' && plain && !typing) {
+                e.preventDefault();
+                openSearch();
+                return;
+            }
             // T for TOC
-            if ((e.key === 't' || e.key === 'T') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            if ((e.key === 't' || e.key === 'T') && plain && !typing) {
                 e.preventDefault();
                 toggleTOC();
                 return;
@@ -3440,6 +4095,18 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             attachVocabTaps();
             updateProgress();
             updateBackToTop();
+
+            // URL entry points: ?path=canvas|studio picks the tab, #id opens its fold, ?q= opens search
+            const params = new URLSearchParams(location.search);
+            const path = (params.get('path') || '').toLowerCase().replace(/[^a-z]/g, '');
+            if (path === 'studio' || path === 'aistudio') activateTab('studio-steps');
+            else if (path === 'canvas') activateTab('canvas-steps');
+            if (location.hash) {
+                goToHash();
+                window.addEventListener('load', () => goToHash(false), { once: true });
+            }
+            const q = params.get('q');
+            if (q) openSearch(q);
 
             // Open TOC on desktop
             if (window.innerWidth > 900) openTOC();

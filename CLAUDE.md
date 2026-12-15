@@ -57,20 +57,22 @@ Single-file HTML, no build step, GitHub Pages-ready.
   - **Studio** (default) — subtle dark slate-navy, Google accents (`#4285f4`, green, yellow, red, teal), `Sora` + `Source Serif 4` + `JetBrains Mono`
   - **Paper Press** (`data-theme="paper"`) — warm editorial light (cream/terracotta/fern), `Fraunces` + `Plus Jakarta Sans` + `IBM Plex Mono`
   - **Arcade Lab** (`data-theme="arcade"`) — high-contrast maker dark (obsidian/cyan/electric lime), `Bricolage Grotesque` + `Lexend` + `JetBrains Mono`
-- TOC sidebar (auto-generated from `h2[id]`/`h3[id]`, expand/collapse, active tracking)
-- Cmd+K search modal (searches `h2, h3, p, li, td, summary, pre`, opens parent `<details>` + correct tab on jump)
+- **Front door** in the hero: one `Start here` button, a search box, and five jump-to doors (idea, something broke, share, I already code, map). Keep it to one obvious path plus a few doors; don't add more.
+- TOC sidebar (auto-generated from `h2[id]`/`h3[id]`, expand/collapse, active tracking), grouped by the `data-toc-group` attribute on the first `h2` of each phase (Orient / Build & Tweak / Ship It / Help & Reference, the same phases as `guide-map.html`), with a search box in its header
+- Offline search modal (`/`, `Cmd+K`, hero box, TOC box or FAB). No AI: words in any order, light stemming, a beginner synonym map (`SYNONYMS`), typo correction against the page's own words, and hand-picked **best answers** (`QUICK`, each pointing at an element `id`) shown above full-text results grouped by section with a breadcrumb (tab › fold). Empty box shows `POPULAR` questions, and no match falls back to them. Opening a result opens its tab and `<details>` and highlights it. If you rename or remove an `id` that `QUICK` points to, update `QUICK`
+- **Deep links:** steps, fixes, share options and quick-rescue cards carry stable ids (`canvas-step-N`, `studio-step-N`, `fix-*`, `rescue-*`, `share-*`, `tpl-*`, `account-tip`, `films`). A `#id` opens its tab and fold; `?path=canvas|studio` picks the tab; `?q=` opens search pre-filled. Facilitator list in `README.md`
 - Copy buttons on all `<pre>` blocks (injected via `attachCopyButtons()`)
 - Expandable `<details>` sections (steps, prompts, troubleshooting, deploy, collapsed `Level Up` drawers)
 - Tab switcher for Canvas vs AI Studio paths (`data-tab` attribute pattern)
 - Screenshot placeholders (`figure.guide-shot.placeholder[data-shot]`) wired to `SCREENSHOT-PLAN.md` filenames
 - Reading progress bar
-- Keyboard shortcuts: `T` (TOC), `Cmd+K` (search), `Cmd+/` (shortcuts modal), `Esc` (close)
+- Keyboard shortcuts: `T` (TOC), `/` or `Cmd+K` (search), `Cmd+/` (shortcuts modal), `Esc` (close)
 - Responsive: TOC hidden on ≤900px, path cards and mini-grids stack
 
 **Fonts:** Sora (display) + Source Serif 4 (body) + JetBrains Mono (code) via Google Fonts
 
 **Sections in order (by `h2[id]`):**
-1. Hero — tagline, *"Make first, code later. You are the project manager — the AI is your developer."*, quiet jump links to Journey Map and `#level-up`
+1. Hero — tagline, *"Make first, code later. You are the project manager — the AI is your developer."*, then the front door (Start here, search, doors), then the two collapsed films (`#films`)
 2. `#how-it-works` — 4-step plain-English overview
 3. `#choose-your-path` — two-column path cards + HIDOE/personal account callout
 4. `#the-super-prompt` — lesson plan / job description brief + upgraded single-file super prompt + collapsed Level Up drawer
@@ -100,6 +102,7 @@ Single-file HTML, no build step, GitHub Pages-ready. Redesigned (commit `4b2478a
 
 **Features:**
 - Dark theme matching guide (Sora font, Google accent colors for card borders)
+- The Canvas / AI Studio fork cards link with `?path=canvas` / `?path=studio`, so the guide opens on that tab
 - Scroll progress bar, dismissible orientation banner, `prefers-reduced-motion` support
 - Responsive: fork/fan rows stack cleanly on mobile with fallback vertical connectors
 
@@ -136,8 +139,6 @@ Single-file HTML, no build step, GitHub Pages-ready. Redesigned (commit `4b2478a
 
 ## What's Left / Ideas
 
-- [ ] Add `?path=canvas` URL param to auto-select the Canvas tab on load (fork cards on journey map would use this)
-- [ ] Move guide-to-map link higher in gemini-guide.html (TOC sidebar header or hero section) for better discoverability
 - [ ] localStorage-based progress tracking on journey map (visited cards get checkmark/dim)
 - [ ] "Open in Gemini" button that pre-fills the chat companion prompt (deep link via `https://gemini.google.com/?q=...`)
 - [ ] Print/PDF stylesheet for handout version
