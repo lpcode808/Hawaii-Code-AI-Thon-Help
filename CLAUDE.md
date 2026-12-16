@@ -73,6 +73,8 @@ Single-file HTML, no build step, GitHub Pages-ready.
 - Reading progress bar
 - Keyboard shortcuts: `T` (TOC), `/` or `Cmd+K` (search), `Cmd+/` (shortcuts modal), `Esc` (close)
 - Responsive: TOC hidden on ≤900px, path cards and mini-grids stack
+- **Link previews:** `<title>`, meta description, Open Graph and Twitter tags in `gemini-guide.html`, `index.html` and `guide-map.html`. The card image is `assets/og-card.png` (1200×630, a screenshot of the hero); retake it if the hero changes
+- **Contrast:** an axe scan (WCAG 2.1 AA) passes in all three themes and on the map. Studio's fixes sit in the `STUDIO: WCAG AA CONTRAST` block; in-text links inside `#main-content` are underlined. Keep new text colors at 4.5:1 or better
 
 **Fonts:** Sora (display) + Source Serif 4 (body) + JetBrains Mono (code) via Google Fonts
 
@@ -140,6 +142,7 @@ Single-file HTML, no build step, GitHub Pages-ready. Redesigned (commit `4b2478a
 - **Tap-to-define words** (`.vocab[data-g]`) — dotted teal underline on the first use of a jargon word per section (about 50). `data-g` names one or more glossary ids (`data-g="g-html g-css g-js"`); `initTermPopovers()` fills one shared `#term-pop` from that glossary entry, so the glossary holds the only copy of each definition. Hover or focus peeks, click/tap/Enter pins, Esc or a tap elsewhere closes. `data-term` marks a plain word standing in for a developer word ("instructions" → code) and adds a "Developer word" label. Don't put a `.vocab` inside `<summary>`, `<label>` or `<a>` (a tap would also toggle or follow it). A new `data-g` needs a matching `#g-*` glossary item.
 - **Glossary** at `#glossary` — 47 terms in 4 groups (Building your app, Testing & fixing, Saving & sharing, Level Up words). Framed as "you've already been doing this — now you know the words."
 - **No PII** — bit.ly/LP0603 removed from all files including SOURCE-MAP.md.
+- **Spelling:** visible text spells it Hawaiʻi (with the ʻokina); repo, URL and file names stay `Hawaii`.
 
 ---
 

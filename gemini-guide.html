@@ -3,7 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Build Your First App with Gemini</title>
+    <title>Build Your First App with Gemini · Hawaiʻi Code AI-Thon</title>
+    <meta name="description" content="A hands-on guide for middle &amp; high school students, teachers, and Hawaiʻi DOE educators: build a working web app with Google Gemini, no coding experience needed. All you need is a Google account and an idea.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hawaiʻi Code AI-Thon">
+    <meta property="og:title" content="Build Your First App with Gemini · Hawaiʻi Code AI-Thon">
+    <meta property="og:description" content="A hands-on guide for middle &amp; high school students, teachers, and Hawaiʻi DOE educators: build a working web app with Google Gemini, no coding experience needed. All you need is a Google account and an idea.">
+    <meta property="og:url" content="https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/gemini-guide.html">
+    <meta property="og:image" content="https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The guide's front page: Build Your First App with Gemini, with a Start here button and a search box.">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="alternate" type="text/markdown" href="agent-guide.md" title="Hawaiʻi Code AI-Thon Agent Playbook">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,6 +284,16 @@
 
         a { color: var(--link); text-decoration: none; }
         a:hover { text-decoration: underline; }
+
+        /* Links inside running text are underlined, so they don't rely on color alone (WCAG 1.4.1) */
+        #main-content a:not([class]) {
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.18em;
+            text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+        }
+
+        #main-content a:not([class]):hover { text-decoration-color: currentColor; }
 
         strong { color: var(--strong-color); }
 
@@ -1902,6 +1923,18 @@
             border-radius: 4px;
         }
 
+        /* ===== STUDIO: WCAG AA CONTRAST ===== */
+        /* White on Google blue is 3.6:1, so Studio's solid buttons use a deeper blue; muted text and small labels are lifted to 4.5:1 */
+        html:not([data-theme]) { --text-muted: #9a9ab2; }
+        html:not([data-theme]) .start-btn,
+        html:not([data-theme]) .film-link-btn.primary,
+        html:not([data-theme]) .path-card.canvas .path-cta { background: #2f6fe0; border-color: #2f6fe0; }
+        html:not([data-theme]) .path-card.studio .path-cta { color: #1a1a2e; }
+        html:not([data-theme]) .prompt-label.copy-me { color: #5ccb79; }
+        html:not([data-theme]) .level-up-tag,
+        html:not([data-theme]) .tier-where:not(.gate) { color: #c3b1e6; }
+        html:not([data-theme]) .footer-map-btn { color: var(--link); }
+
         /* ===== THEME 1: STUDIO (REFINED SLATE-NAVY ATELIER) POLISH ===== */
         html:not([data-theme]) body {
             background-image:
@@ -2299,7 +2332,7 @@
                 </button>
             </div>
             <h1>Build Your First App with Gemini</h1>
-            <p class="subtitle">A hands-on guide for middle &amp; high school students, teachers, and Hawaii DOE educators. All you need is a Google account and an idea.</p>
+            <p class="subtitle">A hands-on guide for middle &amp; high school students, teachers, and Hawaiʻi DOE educators. All you need is a Google account and an idea.</p>
             <p class="hero-mantra">Make first, code later. You are the project manager — the AI is your developer.</p>
             <div class="badge-row" aria-label="Workshop facts">
                 <span class="badge">
@@ -3106,7 +3139,7 @@ My question / what I want to change:
                     <figcaption>Auto-created Google Sites draft opened via Gemini's <strong>Export → Google Sites</strong> with the Publish button ready.</figcaption>
                 </figure>
 
-                <blockquote class="tip" id="share-classroom"><strong>School / Hawaii DOE (Google Classroom):</strong> In Gemini Canvas, you can also click <strong>Share → Share to Classroom</strong> to attach your app straight to a Classroom post or assignment (if enabled by your school).</blockquote>
+                <blockquote class="tip" id="share-classroom"><strong>School / Hawaiʻi DOE (Google Classroom):</strong> In Gemini Canvas, you can also click <strong>Share → Share to Classroom</strong> to attach your app straight to a Classroom post or assignment (if enabled by your school).</blockquote>
 
                 <p><strong>Manual embed (AI Studio or local <code>index.html</code> files):</strong></p>
                 <ol>
@@ -3122,6 +3155,7 @@ My question / what I want to change:
                 </figure>
 
                 <p>Your URL: <code>https://sites.google.com/view/YOUR-SITE-NAME</code> (Tip: one Google Site can hold lots of embedded apps and lessons — just add more pages.)</p>
+                <p><strong>On a school account,</strong> your school's settings decide who can open the link, sometimes only people at your school. If classmates or family can't see it, ask your teacher.</p>
                 <blockquote class="warning"><strong>Test on a phone before you share:</strong> An embedded app can behave differently from the standalone file, and saving data between visits (<span class="vocab" data-g="g-localstorage"><code>localStorage</code></span>) may not stick inside Google Sites. If saving seems broken after embedding, use GitHub Pages below instead.</blockquote>
                 <!-- TODO: screenshot assets/screenshots/deploy-03-sites-published.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-03-sites-published.webp">
