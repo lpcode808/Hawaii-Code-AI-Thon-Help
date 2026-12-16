@@ -3,7 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Build Your First App with Gemini</title>
+    <title>Build Your First App with Gemini · Hawaiʻi Code AI-Thon</title>
+    <meta name="description" content="A hands-on guide for middle &amp; high school students, teachers, and Hawaiʻi DOE educators: build a working web app with Google Gemini, no coding experience needed. All you need is a Google account and an idea.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Hawaiʻi Code AI-Thon">
+    <meta property="og:title" content="Build Your First App with Gemini · Hawaiʻi Code AI-Thon">
+    <meta property="og:description" content="A hands-on guide for middle &amp; high school students, teachers, and Hawaiʻi DOE educators: build a working web app with Google Gemini, no coding experience needed. All you need is a Google account and an idea.">
+    <meta property="og:url" content="https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/gemini-guide.html">
+    <meta property="og:image" content="https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The guide's front page: Build Your First App with Gemini, with a Start here button and a search box.">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="alternate" type="text/markdown" href="agent-guide.md" title="Hawaiʻi Code AI-Thon Agent Playbook">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +28,8 @@
                     document.documentElement.setAttribute('data-theme', saved);
                 }
             } catch (e) {}
+            // Screenshot placeholders stay hidden until the screenshots exist; ?shots=1 shows them (SCREENSHOT-PLAN.md)
+            if (/[?&]shots=1(&|$)/.test(location.search)) document.documentElement.classList.add('show-shots');
         })();
     </script>
     <style>
@@ -271,6 +284,16 @@
 
         a { color: var(--link); text-decoration: none; }
         a:hover { text-decoration: underline; }
+
+        /* Links inside running text are underlined, so they don't rely on color alone (WCAG 1.4.1) */
+        #main-content a:not([class]) {
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.18em;
+            text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+        }
+
+        #main-content a:not([class]):hover { text-decoration-color: currentColor; }
 
         strong { color: var(--strong-color); }
 
@@ -809,7 +832,7 @@
         }
 
         /* Scroll margin for anchor links */
-        h2[id], h3[id] { scroll-margin-top: 24px; }
+        h2[id], h3[id], h4[id], .glossary-item[id] { scroll-margin-top: 24px; }
 
         /* Divider */
         hr {
@@ -864,37 +887,69 @@
             color: var(--accent-green);
         }
 
-        /* Vocab hints */
+        /* Vocab hints: a dotted word opens one shared definition popover (#term-pop) */
         .vocab {
             border-bottom: 1.5px dotted var(--accent-teal);
+            border-radius: 2px;
             cursor: help;
-            position: relative;
+            transition: background 0.15s;
         }
 
-        .vocab::after {
-            content: attr(data-term);
-            position: absolute;
-            bottom: calc(100% + 6px);
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--bg-code);
-            color: var(--accent-teal);
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            padding: 4px 10px;
-            border-radius: 6px;
+        .vocab:hover,
+        .vocab[aria-expanded="true"] { background: rgba(92, 184, 178, 0.16); }
+        .vocab:focus-visible { outline: 2px solid var(--accent-teal); outline-offset: 2px; }
+        .vocab-sample { border-bottom: 1.5px dotted var(--accent-teal); }
+        .vocab-hint { color: var(--text-muted); font-size: 0.92em; }
+
+        .term-pop {
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1500;
+            width: max-content;
+            max-width: min(320px, calc(100vw - 16px));
+            padding: 10px 14px 11px;
             border: 1px solid var(--border);
-            white-space: nowrap;
-            opacity: 0;
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            line-height: 1.5;
             pointer-events: none;
-            transition: opacity 0.15s;
-            z-index: 10;
         }
 
-        .vocab:hover::after,
-        .vocab.tapped::after {
-            opacity: 1;
+        .term-pop[hidden] { display: none; }
+
+        .term-pop::after {
+            content: '';
+            position: absolute;
+            left: var(--arrow-x, 50%);
+            bottom: -6px;
+            width: 10px;
+            height: 10px;
+            background: inherit;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            transform: translateX(-50%) rotate(45deg);
         }
+
+        .term-pop.below::after { bottom: auto; top: -6px; transform: translateX(-50%) rotate(225deg); }
+
+        .term-pop-eyebrow {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .term-pop-row strong { display: block; margin-bottom: 1px; color: var(--accent-teal); font-weight: 600; }
+        .term-pop-row + .term-pop-row { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+        html[data-theme="paper"] .term-pop { box-shadow: 0 12px 28px rgba(60, 40, 20, 0.18); }
 
         /* Glossary */
         .glossary-grid {
@@ -1024,6 +1079,8 @@
             margin-top: 8px;
             line-height: 1.45;
         }
+
+        html:not(.show-shots) .guide-shot.placeholder { display: none; }
 
         .guide-shot.placeholder {
             border: 1.5px dashed rgba(66, 133, 244, 0.45);
@@ -1525,7 +1582,7 @@
         .quick-icon[data-cat="share"] { color: var(--accent-green); background: rgba(52, 168, 83, 0.14); }
         .quick-icon[data-cat="idea"], .quick-icon[data-cat="film"] { color: var(--accent-yellow); background: rgba(251, 188, 4, 0.14); }
         .quick-icon[data-cat="learn"] { color: var(--accent-teal); background: rgba(92, 184, 178, 0.14); }
-        .quick-icon[data-cat="code"] { color: var(--accent-purple); background: rgba(179, 157, 219, 0.16); }
+        .quick-icon[data-cat="code"], .quick-icon[data-cat="level"] { color: var(--accent-purple); background: rgba(179, 157, 219, 0.16); }
 
         @media (hover: none) {
             .hero-search kbd, .toc-search kbd, .search-hint, .search-footer span:last-child { display: none; }
@@ -1582,6 +1639,281 @@
             .search-footer span:last-child { display: none; }
         }
 
+        /* ===== STUDENTS: TEACHER CHECK-INS, SHARE CHECKLIST, FLAGS ===== */
+        blockquote.teacher { border-left-color: var(--accent-teal); background: rgba(92, 184, 178, 0.09); }
+        .bq-list { margin: 0.4rem 0 0 1.2rem; }
+        .bq-list li { margin-bottom: 0.3rem; }
+
+        .checkin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 1rem 0 1.5rem;
+        }
+
+        .checkin {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .checkin:hover { border-color: var(--accent-teal); }
+
+        .checkin-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        .checkin-title { flex: 1; min-width: 8em; }
+
+        .checkin input[type="checkbox"],
+        .share-checklist input[type="checkbox"] {
+            width: 19px;
+            height: 19px;
+            margin: 0;
+            flex-shrink: 0;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+        }
+
+        .checkin-state {
+            font-size: 0.64rem;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .checkin-body {
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        .checkin.done { border-color: var(--accent-green); background: rgba(52, 168, 83, 0.08); }
+        .checkin.done .checkin-state { color: var(--accent-green); }
+
+        .share-checklist {
+            margin: 1rem 0 1.5rem;
+            padding: 14px 18px 10px;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 0 10px 10px 0;
+            background: var(--bg-card);
+        }
+
+        .checklist-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 6px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .checklist-count { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+
+        .share-checklist label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 5px 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .share-checklist label input { margin-top: 2px; }
+        .share-checklist label.done { color: var(--text-muted); }
+
+        .checklist-done-note {
+            display: none;
+            margin: 6px 0 4px;
+            font-family: var(--font-display);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .share-checklist.all-done .checklist-done-note { display: block; }
+
+        .teacher-flag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 6px;
+            padding: 1px 9px;
+            border-radius: 999px;
+            background: rgba(92, 184, 178, 0.15);
+            color: var(--accent-teal);
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            vertical-align: middle;
+            text-decoration: none;
+        }
+
+        a.teacher-flag:hover { text-decoration: none; background: rgba(92, 184, 178, 0.26); }
+        .teacher-flag svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+        @media (max-width: 720px) {
+            .checkin-grid { grid-template-columns: 1fr; }
+        }
+
+        html[data-theme="paper"] blockquote.teacher { background: rgba(15, 118, 110, 0.08); }
+        html[data-theme="paper"] .teacher-flag { background: rgba(15, 118, 110, 0.1); }
+        html[data-theme="arcade"] blockquote.teacher { background: rgba(52, 211, 153, 0.08); }
+        html[data-theme="arcade"] .checkin,
+        html[data-theme="arcade"] .share-checklist { border-width: 1.5px; box-shadow: 3px 3px 0 rgba(34, 211, 238, 0.18); }
+
+        /* ===== GLOSSARY GROUPS ===== */
+        .glossary-group {
+            margin: 1.6rem 0 0.2rem;
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* ===== LEVEL UP: CHALLENGE LADDER ===== */
+        .tier-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 1rem 0 1.25rem;
+        }
+
+        .tier-card {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            grid-template-areas: "num name" "num sub" "num meta";
+            column-gap: 12px;
+            row-gap: 2px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-purple);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: inherit;
+            text-decoration: none;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+
+        .tier-card:hover { border-color: var(--accent-purple); text-decoration: none; transform: translateY(-1px); }
+
+        .tier-num {
+            grid-area: num;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(179, 157, 219, 0.16);
+            color: var(--accent-purple);
+            font-family: var(--font-display);
+            font-weight: 700;
+        }
+
+        .tier-name { grid-area: name; font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
+        .tier-sub { grid-area: sub; font-size: 0.84rem; line-height: 1.45; color: var(--text-secondary); }
+
+        .tier-meta {
+            grid-area: meta;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 10px;
+            margin-top: 6px;
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .tier-where { padding: 1px 8px; border-radius: 999px; background: rgba(179, 157, 219, 0.14); color: var(--accent-purple); }
+        .tier-where.gate { background: rgba(92, 184, 178, 0.15); color: var(--accent-teal); }
+        .tier-count { color: var(--text-muted); }
+        .tier-count.all { color: var(--accent-green); }
+        .tier-gate .teacher-flag { margin: 0 6px 0 0; }
+
+        details.challenge { border-left: 3px solid var(--accent-purple); }
+
+        details.challenge.done > summary::after {
+            content: '\2713  Done';
+            margin-left: auto;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: pre;
+            color: var(--accent-green);
+        }
+
+        .ch-check {
+            margin: 0.75rem 0;
+            padding: 8px 12px;
+            border-left: 3px solid var(--accent-green);
+            border-radius: 0 8px 8px 0;
+            background: rgba(52, 168, 83, 0.08);
+            font-size: 0.92rem;
+        }
+
+        .ch-note { font-size: 0.88rem; color: var(--text-muted); }
+
+        .ch-done {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .ch-done input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent-green); cursor: pointer; }
+        .ch-done.done { color: var(--accent-green); }
+
+        .clear-ticks {
+            appearance: none;
+            padding: 0;
+            border: 0;
+            background: none;
+            font: inherit;
+            font-size: 0.9em;
+            color: var(--link);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 720px) {
+            .tier-grid { grid-template-columns: 1fr; }
+        }
+
+        html[data-theme="arcade"] .tier-card { border-width: 1.5px; box-shadow: 3px 3px 0 rgba(232, 121, 249, 0.16); }
+        html[data-theme="paper"] .tier-num,
+        html[data-theme="paper"] .tier-where { background: rgba(109, 40, 217, 0.09); }
+
         /* Focus accessibility */
         a:focus-visible,
         button:focus-visible,
@@ -1590,6 +1922,18 @@
             outline-offset: 2px;
             border-radius: 4px;
         }
+
+        /* ===== STUDIO: WCAG AA CONTRAST ===== */
+        /* White on Google blue is 3.6:1, so Studio's solid buttons use a deeper blue; muted text and small labels are lifted to 4.5:1 */
+        html:not([data-theme]) { --text-muted: #9a9ab2; }
+        html:not([data-theme]) .start-btn,
+        html:not([data-theme]) .film-link-btn.primary,
+        html:not([data-theme]) .path-card.canvas .path-cta { background: #2f6fe0; border-color: #2f6fe0; }
+        html:not([data-theme]) .path-card.studio .path-cta { color: #1a1a2e; }
+        html:not([data-theme]) .prompt-label.copy-me { color: #5ccb79; }
+        html:not([data-theme]) .level-up-tag,
+        html:not([data-theme]) .tier-where:not(.gate) { color: #c3b1e6; }
+        html:not([data-theme]) .footer-map-btn { color: var(--link); }
 
         /* ===== THEME 1: STUDIO (REFINED SLATE-NAVY ATELIER) POLISH ===== */
         html:not([data-theme]) body {
@@ -1988,7 +2332,7 @@
                 </button>
             </div>
             <h1>Build Your First App with Gemini</h1>
-            <p class="subtitle">A hands-on guide for middle &amp; high school students, teachers, and Hawaii DOE educators. All you need is a Google account and an idea.</p>
+            <p class="subtitle">A hands-on guide for middle &amp; high school students, teachers, and Hawaiʻi DOE educators. All you need is a Google account and an idea.</p>
             <p class="hero-mantra">Make first, code later. You are the project manager — the AI is your developer.</p>
             <div class="badge-row" aria-label="Workshop facts">
                 <span class="badge">
@@ -2017,7 +2361,7 @@
                 <a class="door door-yellow" href="#app-ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>I need an idea</a>
                 <a class="door door-red" href="#troubleshooting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Something broke</a>
                 <a class="door door-green" href="#share-your-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Share my app</a>
-                <a class="door door-purple" href="#level-up" title="GitHub, VS Code and coding-agent fast lanes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg>I already code</a>
+                <a class="door door-purple" href="#level-up" title="Challenges for when your app works, up to GitHub and coding agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-3 4.5 3 4.5H5"/></svg>Ready for more</a>
                 <a class="door door-teal" href="guide-map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/></svg>See the map</a>
             </nav>
         </div>
@@ -2082,17 +2426,24 @@
         <p>Here's the whole process in four steps. You don't need to know how to code: describe what you want, and the AI builds it.</p>
         <ol>
             <li><strong>Describe your idea</strong> in plain English (for example, "I need a tip calculator that splits the bill")</li>
-            <li><strong>AI writes the <span class="vocab" data-term="code">instructions</span></strong> and gives you a working app in about a minute</li>
-            <li><strong>Test and <span class="vocab" data-term="iterate">improve</span></strong> by trying every button and telling the AI what to fix or change</li>
-            <li><strong><span class="vocab" data-term="deploy">Share it</span></strong> online with a link anyone can open</li>
+            <li><strong>AI writes the <span class="vocab" data-g="g-code" data-term="code">instructions</span></strong> and gives you a working app in about a minute</li>
+            <li><strong>Test and <span class="vocab" data-g="g-iterate" data-term="iterate">improve</span></strong> by trying every button and telling the AI what to fix or change</li>
+            <li><strong><span class="vocab" data-g="g-deploy" data-term="deploy">Share it</span></strong> online with a link anyone can open</li>
         </ol>
-        <p>That's it. Next, pick which Google tool to use:</p>
+        <blockquote class="teacher"><strong>Students:</strong> you'll check in with your teacher three times: before you start, before you share, and before any new account or tool. <a href="#teacher-checks">See the three check-ins &rarr;</a></blockquote>
+        <p>That's it. Next, pick which Google tool to use. <span class="vocab-hint">(Tap any <span class="vocab-sample">dotted word</span> to see what it means.)</span></p>
 
         <!-- CHOOSE YOUR PATH -->
         <h2 id="choose-your-path">Choose Your Path</h2>
-        <p><strong>Not sure which to pick? Start with Gemini Canvas.</strong> It's the easiest option and shows your app right beside the chat. You can always switch to AI Studio if you hit a free limit or want more control.</p>
+        <p><strong>Not sure which to pick? Start with Gemini <span class="vocab" data-g="g-canvas">Canvas</span>.</strong> It's the easiest option and shows your app right beside the chat. <strong>Students: use Canvas.</strong> <span class="vocab" data-g="g-ai-studio">Google AI Studio</span> is only for people 18 and older (Google's rule), so it's a backup for teachers and adults who hit a free limit or want more control.</p>
 
-        <blockquote class="warning" id="account-tip"><strong>Account tip (School / Hawaii DOE):</strong> A <strong>personal Google account</strong> gives you the fewest surprises on both tools. School / HIDOE (Google Workspace for Education) accounts can share Canvas creations to <strong>Google Classroom</strong> and export to <strong>Google Sites</strong> (where enabled by your admin), but public share links and AI Studio may still be restricted. Whatever account you use, keep real student names and private info out of your prompts.</blockquote>
+        <blockquote class="warning" id="account-tip"><strong>Which Google account?</strong>
+            <ul class="bq-list">
+                <li><strong>Students:</strong> use the account your teacher tells you to, often your school account once your school turns Gemini on. Don't make a new account without your teacher's OK.</li>
+                <li><strong>Teachers &amp; adults:</strong> a personal Google account gives the fewest surprises. School / HIDOE accounts can share to <strong>Google Classroom</strong> and export to <strong>Google Sites</strong> where your admin allows, but public share links may be blocked.</li>
+                <li><strong>Everyone:</strong> keep real names and other <span class="vocab" data-g="g-pii">private info</span> out of your prompts.</li>
+            </ul>
+        </blockquote>
 
         <div class="path-grid">
             <div class="path-card canvas">
@@ -2100,7 +2451,8 @@
                 <span class="path-url">gemini.google.com</span>
                 <p>Build and <strong>preview apps right beside the chat</strong>, then export straight to Google Sites in one click. The easiest starting point.</p>
                 <ul class="pros-cons">
-                    <li class="pro">Live preview so you see your app right away</li>
+                    <li class="pro">Works on school accounts once your school turns Gemini on</li>
+                    <li class="pro">Live <span class="vocab" data-g="g-preview">preview</span> so you see your app right away</li>
                     <li class="pro">One-click Export to Google Sites (no copy-paste)</li>
                     <li class="pro">Chat to change things, click elements, or upload a paper sketch</li>
                     <li class="pro">Free tier included (Gemini Flash)</li>
@@ -2112,12 +2464,13 @@
             <div class="path-card studio">
                 <h3>Google AI Studio</h3>
                 <span class="path-url">aistudio.google.com/build</span>
-                <p><strong>Build mode</strong> gives you live preview, full code view, and ZIP or GitHub export, with a generous free tier if Canvas pauses.</p>
+                <p><strong>Build mode</strong> gives you live preview, full code view, and <span class="vocab" data-g="g-download">ZIP</span> or GitHub export, with a generous free tier if Canvas pauses.</p>
                 <ul class="pros-cons">
                     <li class="pro">Generous free tier (good backup if Canvas hits a limit)</li>
                     <li class="pro">Build mode has live preview + full code editor</li>
                     <li class="pro">Built-in Versions history, Download ZIP &amp; GitHub sync</li>
                     <li class="pro">Chat mode also works for single offline HTML files</li>
+                    <li class="con"><strong>18 and older only</strong> (Google's terms)</li>
                     <li class="con">More developer-style layout than Canvas</li>
                     <li class="con">Usually requires a personal Google account</li>
                 </ul>
@@ -2125,11 +2478,28 @@
             </div>
         </div>
 
-        <blockquote class="tip"><strong>Which model?</strong> Both tools default to <strong>Gemini Flash</strong>, which is free, fast, and plenty good for building apps. Stick with the default; no need to upgrade or change settings.</blockquote>
+        <blockquote class="tip"><strong>Which model?</strong> Both tools default to <strong>Gemini <span class="vocab" data-g="g-model">Flash</span></strong>, which is free, fast, and plenty good for building apps. Stick with the default; no need to upgrade or change settings.</blockquote>
+
+        <h3 id="teacher-checks">Students: Check In With Your Teacher</h3>
+        <p>Three quick check-ins keep you safe and on track. Tick each one when your teacher says OK. Ticks are saved on this device only. (Teachers and adults working on their own can skip this.) <button type="button" class="clear-ticks">Shared computer? Clear all ticks</button></p>
+        <div class="checkin-grid">
+            <label class="checkin" id="check-start">
+                <span class="checkin-head"><input type="checkbox" data-check="start"><span class="checkin-title">1 · Before you start</span><span class="checkin-state">Not yet</span></span>
+                <span class="checkin-body search-text">Which Google account to use, and what's OK to type. Never real names or other private info.</span>
+            </label>
+            <label class="checkin" id="check-share">
+                <span class="checkin-head"><input type="checkbox" data-check="share"><span class="checkin-title">2 · Before you share</span><span class="checkin-state">Not yet</span></span>
+                <span class="checkin-body search-text">Show your app working and go through the <a href="#share-checklist">ready-to-share checklist</a>. Your teacher decides where it can go: your class, Google Classroom, or a public link.</span>
+            </label>
+            <label class="checkin" id="check-tools">
+                <span class="checkin-head"><input type="checkbox" data-check="tools"><span class="checkin-title">3 · Before any new account or tool</span><span class="checkin-state">Not yet</span></span>
+                <span class="checkin-body search-text">GitHub (13+), Google AI Studio (18+), coding agents, or installing anything. Each tool has its own age rules, and your school has its own rules too.</span>
+            </label>
+        </div>
 
         <!-- THE SUPER PROMPT -->
         <h2 id="the-super-prompt" data-toc-group="Build &amp; Tweak">The Super Prompt</h2>
-        <p>This prompt tells Gemini how to behave, like a <strong>lesson plan</strong> or <strong>job description</strong>. It asks for a single <strong><span class="vocab" data-term="HTML file">HTML file</span></strong>: one plain text file your browser can open as a working app, even offline.</p>
+        <p>This prompt tells Gemini how to behave, like a <strong>lesson plan</strong> or <strong>job description</strong>. It asks for a single <strong><span class="vocab" data-g="g-html-file">HTML file</span></strong>: one plain text file your browser can open as a working app, even <span class="vocab" data-g="g-offline">offline</span>.</p>
 
         <blockquote class="tip"><strong>You do NOT need to understand the text below.</strong> It's instructions for the AI, not for you. Left on its own, Gemini Canvas usually pulls in outside styling and code libraries from the web that break without internet — these guardrails keep your app self-contained in one file. Just click "Copy" and paste the whole thing.</blockquote>
 
@@ -2164,17 +2534,6 @@ WORKFLOW:
 
 What app would you like to build today?</code></pre>
 
-        <details class="level-up">
-            <summary><span class="level-up-tag">Level Up</span> Publishing on GitHub Pages? Add backups, shareable links, or multi-file structure</summary>
-            <div class="details-body">
-                <p>Keep the Super Prompt's offline, no-CDN rules even when deploying to GitHub Pages — your site loads fast and never breaks when an outside script changes. Once v1 works (or right below your app description), paste this optional add-on for richer zero-server capabilities:</p>
-                <pre><code>LEVEL-UP UPGRADES (keep everything zero-backend and offline-safe):
-- Add "Export JSON" and "Import JSON" buttons (plus CSV export if tabular) so I can back up my data or move it between my laptop and phone
-- Add a "Copy share link" button that encodes the current view or starter template into location.hash (#data=...) so someone opening my link gets a pre-loaded copy without a server
-- Add a web app meta header (viewport-fit, theme-color, apple-mobile-web-app-capable) so "Add to Home Screen" on iPhone or Android opens it like a native app</code></pre>
-                <p style="margin-bottom: 0;">Splitting files on GitHub or using a terminal coding agent? See the <a href="#level-up">Level Up &amp; Agent Track</a> below.</p>
-            </div>
-        </details>
 
         <!-- STEP-BY-STEP -->
         <h2 id="step-by-step">Step-by-Step Guide</h2>
@@ -2182,7 +2541,7 @@ What app would you like to build today?</code></pre>
 
         <div class="tab-switcher">
             <button class="tab-btn active" data-tab="canvas-steps">Gemini Canvas (easiest)</button>
-            <button class="tab-btn" data-tab="studio-steps">AI Studio (Build + Chat)</button>
+            <button class="tab-btn" data-tab="studio-steps">AI Studio (18+)</button>
         </div>
 
         <!-- CANVAS STEPS -->
@@ -2192,10 +2551,10 @@ What app would you like to build today?</code></pre>
                 <div class="details-body">
                     <ol>
                         <li>Go to <strong><a href="https://gemini.google.com" target="_blank">gemini.google.com</a></strong> (or try <a href="https://gemini.google.com/canvas" target="_blank">gemini.google.com/canvas</a>)</li>
-                        <li>Sign in with your <strong>personal</strong> Google account (or your school/HIDOE account if Gemini is enabled). Leave the model on the default (<strong>Flash</strong>); you can try Thinking or Pro later.</li>
+                        <li>Sign in. <strong>Students:</strong> use the account your teacher picked. <strong>Teachers &amp; adults:</strong> a personal Google account has the fewest surprises. Leave the model on the default (<strong>Flash</strong>).</li>
                         <li>Click <strong><code>+</code></strong> at the left of the prompt box, then choose <strong>Canvas</strong> (under <em>More tools</em> if you don't see it right away). The <strong>Canvas</strong> pill stays lit so Gemini builds an editable, previewable app instead of just chatting.</li>
                     </ol>
-                    <blockquote class="tip"><strong>Already logged into your school account?</strong> Open an incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with your personal Gmail there.</blockquote>
+                    <blockquote class="tip"><strong>Teachers &amp; adults already signed into a school account:</strong> open an <span class="vocab" data-g="g-incognito">incognito window</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with your personal Gmail there. Students: stay on the account your teacher picked.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-01-open.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-01-open.webp">
                         <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/canvas-01-open.webp</span>
@@ -2207,11 +2566,11 @@ What app would you like to build today?</code></pre>
             <details class="canvas-step" id="canvas-step-2">
                 <summary><span class="step-num">2</span> Paste the super prompt + describe your app</summary>
                 <div class="details-body">
-                    <p>Paste the super prompt you copied (<a href="#the-super-prompt">from above</a>), press Enter twice, and type your app idea below it in the same message (voice-to-text works great here too). Example:</p>
+                    <p>Paste the <span class="vocab" data-g="g-super-prompt">super prompt</span> you copied (<a href="#the-super-prompt">from above</a>). Press <kbd>Shift</kbd>+<kbd>Enter</kbd> twice to add a blank line (plain <kbd>Enter</kbd> sends the message), then type your app idea below it in the same message. Voice-to-text works great here too. Example:</p>
                     <pre><code>[the super prompt you already copied]
 
 Build me a conference contact tracker. Simple text inputs for name, note, and follow-up action. Add a timestamp automatically. Let me copy everything to clipboard at the end.</code></pre>
-                    <p>Hit <strong>Send</strong> and wait 30–90 seconds. Gemini will think, then generate your app in the Canvas panel.</p>
+                    <p>Hit <strong>Send</strong> and wait 30–90 seconds. Gemini will think, then generate your app in the Canvas panel. (Sent the super prompt before your idea? No problem. Gemini will ask what you want to build, so just answer.)</p>
                     <blockquote class="tip"><strong>Bonus move: sketch it!</strong> You can also click <strong><code>+</code></strong> to upload a photo of a hand-drawn paper sketch and ask Gemini Canvas to turn your sketch into a working web app.</blockquote>
                     <!-- TODO: screenshot assets/screenshots/canvas-02-prompt.webp -->
                     <figure class="guide-shot placeholder" data-shot="canvas-02-prompt.webp">
@@ -2227,7 +2586,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                     <p>When Gemini generates your app, the <strong>Canvas panel</strong> on the right opens with a live preview:</p>
                     <ul>
                         <li><strong>Preview</strong>: try your working app, click every button, fill in every field</li>
-                        <li><strong>Code</strong>: see and edit the <span class="vocab" data-term="HTML = structure, CSS = styling, JS = interactivity">HTML/CSS/JS</span> code directly</li>
+                        <li><strong>Code</strong>: see and edit the <span class="vocab" data-g="g-html g-css g-js">HTML/CSS/JS</span> code directly</li>
                         <li><strong>Select &amp; ask</strong>: click a part of the app and describe what you want changed in plain English</li>
                         <li><strong>Undo / Redo</strong>: step back to a previous version anytime from the top bar</li>
                     </ul>
@@ -2262,7 +2621,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                     <p>When you're happy with your app, get it out of Canvas (easiest on a laptop):</p>
                     <ul>
                         <li><strong>Download the <code>.html</code> file (recommended):</strong> In the Canvas panel header, next to the <strong>Code / Preview</strong> toggle, open <strong>Export ▾</strong> and choose <strong>Download code</strong>. Double-click the downloaded file to open it in Chrome or Safari — saving works reliably there.</li>
-                        <li><strong>Publish straight to Google Sites:</strong> In that same <strong>Export ▾</strong> menu, click <strong>Google Sites</strong> (where available) to open a ready-to-publish Google Site draft with your app already embedded.</li>
+                        <li><strong>Publish straight to Google Sites:</strong> In that same <strong>Export ▾</strong> menu, click <strong>Google Sites</strong> (where available) to open a ready-to-publish Google Site draft with your app already <span class="vocab" data-g="g-embed">embedded</span>.</li>
                         <li><strong>Share with a class (School / HIDOE):</strong> Click <strong>Share → Share to Classroom</strong> if enabled by your school.</li>
                         <li><strong>No Export menu? Copy the code, not the chat:</strong>
                             <ol>
@@ -2297,9 +2656,10 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             <details class="studio-step" id="studio-step-1" open>
                 <summary><span class="step-num">1</span> Open Google AI Studio</summary>
                 <div class="details-body">
+                    <blockquote class="warning"><strong>18 and older only.</strong> Google's terms require AI Studio users to be 18 or older. Students: use the <a href="#canvas-step-1">Gemini Canvas steps</a> instead.</blockquote>
                     <ol>
                         <li>Go to <strong><a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></strong>. <strong>Playground</strong> (Chat) is plenty for simple single-file apps; click <strong>Build</strong> (<a href="https://aistudio.google.com/build" target="_blank">aistudio.google.com/build</a>) for bolder multi-file ideas.</li>
-                        <li>Sign in with your <strong>personal</strong> Google account. Already logged into a school account? Open an <strong>incognito window</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac).</li>
+                        <li>Sign in with your <strong>personal</strong> Google account. Already logged into a school account? Open an <strong><span class="vocab" data-g="g-incognito">incognito window</span></strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac).</li>
                         <li>Leave the default free <strong>Gemini Flash</strong> model selected. No settings changes needed.</li>
                     </ol>
                     <!-- TODO: screenshot assets/screenshots/aistudio-01-home.webp -->
@@ -2347,8 +2707,8 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
                     <p>Don't leave your work trapped in a browser tab. Save or sync your code before closing:</p>
                     <ul>
                         <li><strong>Single-file app (Playground / Chat):</strong> Use the <strong>Preview</strong>, <strong>Download</strong>, or <strong>Copy</strong> buttons right on the finished HTML block.</li>
-                        <li><strong>Download a Build project:</strong> Use <strong>Download ZIP</strong> in the toolbar/settings to save the whole project to your computer.</li>
-                        <li><strong>Push straight to GitHub (Build mode):</strong> Open <strong>Settings → GitHub</strong> to create a new GitHub project (repo) or link an existing one, then sync your app in one click.</li>
+                        <li><strong>Download a Build project:</strong> Use <strong>Download <span class="vocab" data-g="g-download">ZIP</span></strong> in the toolbar/settings to save the whole project to your computer.</li>
+                        <li><strong>Push straight to GitHub (Build mode):</strong> Open <strong>Settings → GitHub</strong> to create a new GitHub project (<span class="vocab" data-g="g-repo">repo</span>) or link an existing one, then sync your app in one click.</li>
                     </ul>
                     <!-- TODO: screenshot assets/screenshots/aistudio-04-export.webp -->
                     <figure class="guide-shot placeholder" data-shot="aistudio-04-export.webp">
@@ -2434,7 +2794,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             <tbody>
                 <tr>
                     <td><span class="category-badge">Calculate</span></td>
-                    <td>Tip splitter, unit converter, BMI calculator, loan payment estimator</td>
+                    <td>Tip splitter, unit converter, grade calculator (what do I need on the final?), loan payment estimator</td>
                 </tr>
                 <tr>
                     <td><span class="category-badge">Track</span></td>
@@ -2461,14 +2821,14 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
 
         <!-- ITERATION TIPS -->
         <h2 id="iteration-tips">Prompting &amp; Iteration Tips</h2>
-        <p>The first version is rarely perfect, and that's normal. <strong>Your speed limit is how fast you test and give feedback:</strong> small steps, small rerolls.</p>
+        <p>The first version is rarely perfect, and that's normal. <strong>Your speed limit is how fast you test and give feedback:</strong> small steps, small <span class="vocab" data-g="g-reroll">rerolls</span>.</p>
         <pre><code>Write prompt → Generate → Test → Find problem → Improve prompt → Repeat</code></pre>
 
         <h3 id="reroll-or-translate">Reroll, or Translate?</h3>
         <div class="mini-grid">
             <div class="mini-card accent-blue">
                 <h4>01 · Reroll (Stay in Gemini)</h4>
-                <p><strong>Behavior is broken</strong> (button does nothing, won't save)? Describe what you expected in one sentence and run again. If a long chat starts breaking things that used to work (<strong>context rot</strong>), copy your working code into a <strong>fresh chat</strong> and keep going.</p>
+                <p><strong>Behavior is broken</strong> (button does nothing, won't save)? Describe what you expected in one sentence and run again. If a long chat starts breaking things that used to work (<strong><span class="vocab" data-g="g-context-rot">context rot</span></strong>), copy your working code into a <strong>fresh chat</strong> and keep going.</p>
             </div>
             <div class="mini-card accent-teal">
                 <h4>02 · Translate (Leave Gemini)</h4>
@@ -2540,19 +2900,9 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             </div>
         </details>
 
-        <details class="level-up">
-            <summary><span class="level-up-tag">Level Up</span> Edit directly on GitHub in your browser (github.dev &amp; vscode.dev)</summary>
-            <div class="details-body">
-                <ul>
-                    <li><strong>Press <kbd>.</kbd> on any GitHub repository:</strong> Open your repo on github.com and press the period key (<kbd>.</kbd>) to launch <strong>github.dev</strong> — full VS Code in Chrome with multi-file search, split view, and direct commits (zero install, works on Chromebooks).</li>
-                    <li><strong>Open Remote Repository in vscode.dev:</strong> Visit <a href="https://vscode.dev" target="_blank">vscode.dev</a> and connect a GitHub repo to edit and push changes without downloading files back and forth.</li>
-                    <li><strong>Growing past one file?</strong> Push from AI Studio Build via <strong>Settings → GitHub</strong>, or split your app into clean <code>index.html</code>, <code>styles.css</code>, and <code>app.js</code> files with zero build step.</li>
-                </ul>
-            </div>
-        </details>
 
         <!-- UNDERSTAND YOUR CODE -->
-        <h2 id="understand-your-code">Peek Under the Hood (Optional)</h2>
+        <h2 id="understand-your-code">Understand Your Code (Optional)</h2>
         <p>Your app is a file you own and can read. Want to understand how it works? Start with <strong>4 quick moves</strong> in <a href="https://vscode.dev" target="_blank">vscode.dev</a> — or use the 3 copy-paste prompts below.</p>
 
         <div class="moves-strip">
@@ -2584,7 +2934,7 @@ Build me a conference contact tracker. Simple text inputs for name, note, and fo
             <figcaption>Opening <code>index.html</code> in <strong>vscode.dev</strong> to make a safe small edit (color, title, or label) without installing anything.</figcaption>
         </figure>
 
-        <blockquote class="tip"><strong>Also works in Gemini Notebook (NotebookLM):</strong> Upload your <code>index.html</code> to <a href="https://notebook.google.com" target="_blank">notebook.google.com</a> and ask it to <em>"Explain this app like I'm in 7th grade"</em> or generate an audio overview of how it works.</blockquote>
+        <blockquote class="tip"><strong>Also works in Gemini Notebook (formerly NotebookLM):</strong> Upload your <code>index.html</code> at <a href="https://notebooklm.google.com" target="_blank">notebooklm.google.com</a> and ask it to <em>"Explain this app like I'm in 7th grade"</em> or generate an audio overview of how it works.</blockquote>
 
         <p>Or paste one of these 3 prompts into Gemini:</p>
         <ul>
@@ -2762,7 +3112,17 @@ My question / what I want to change:
 
         <!-- DEPLOY -->
         <h2 id="share-your-app" data-toc-group="Ship It">Share Your App Online</h2>
-        <p>Your app works. Now <span class="vocab" data-term="deploy">put it online</span> so anyone can open it with a link.</p>
+        <p>Your app works. Now <span class="vocab" data-g="g-deploy" data-term="deploy">put it online</span> so anyone can open it with a link.</p>
+
+        <div class="share-checklist" id="share-checklist">
+            <div class="checklist-head"><span>Ready to share? Check all five first</span><span class="checklist-count">0 of 5</span></div>
+            <label class="search-text"><input type="checkbox" data-check="works"><span>It works on a laptop <em>and</em> a phone, and you tried every button.</span></label>
+            <label class="search-text"><input type="checkbox" data-check="private"><span>No real names, photos, emails, or other private info, yours or anyone else's.</span></label>
+            <label class="search-text"><input type="checkbox" data-check="secrets"><span>No passwords or API keys anywhere in the file.</span></label>
+            <label class="search-text"><input type="checkbox" data-check="explain"><span>You can explain what your app does and how one part of it works.</span></label>
+            <label class="search-text"><input type="checkbox" data-check="teacher-ok"><span><strong>Students:</strong> your teacher said OK, and told you where it can go (your class, Google Classroom, or a public link).</span></label>
+            <p class="checklist-done-note">All five checked. Pick a way to share below.</p>
+        </div>
 
         <details class="deploy-step" id="share-google-sites" open>
             <summary>Option A: Google Sites — Easiest (2–5 min, no new accounts)</summary>
@@ -2770,7 +3130,7 @@ My question / what I want to change:
                 <p><strong>Fastest (Gemini Canvas users, 1 click):</strong></p>
                 <ol>
                     <li>In Gemini Canvas, click <strong>Export → Google Sites</strong> on your interactive app</li>
-                    <li>Your app opens in a new Google Sites draft, already embedded and working</li>
+                    <li>Your app opens in a new Google Sites draft, already <span class="vocab" data-g="g-embed">embedded</span> and working</li>
                     <li>Click <strong>Publish</strong> (top right) → pick a short web address (like <code>my-tip-calc</code>) → <strong>Publish</strong></li>
                 </ol>
                 <!-- TODO: screenshot assets/screenshots/deploy-01-sites-from-gemini.webp -->
@@ -2779,7 +3139,7 @@ My question / what I want to change:
                     <figcaption>Auto-created Google Sites draft opened via Gemini's <strong>Export → Google Sites</strong> with the Publish button ready.</figcaption>
                 </figure>
 
-                <blockquote class="tip" id="share-classroom"><strong>School / Hawaii DOE (Google Classroom):</strong> In Gemini Canvas, you can also click <strong>Share → Share to Classroom</strong> to attach your app straight to a Classroom post or assignment (if enabled by your school).</blockquote>
+                <blockquote class="tip" id="share-classroom"><strong>School / Hawaiʻi DOE (Google Classroom):</strong> In Gemini Canvas, you can also click <strong>Share → Share to Classroom</strong> to attach your app straight to a Classroom post or assignment (if enabled by your school).</blockquote>
 
                 <p><strong>Manual embed (AI Studio or local <code>index.html</code> files):</strong></p>
                 <ol>
@@ -2795,7 +3155,8 @@ My question / what I want to change:
                 </figure>
 
                 <p>Your URL: <code>https://sites.google.com/view/YOUR-SITE-NAME</code> (Tip: one Google Site can hold lots of embedded apps and lessons — just add more pages.)</p>
-                <blockquote class="warning"><strong>Test on a phone before you share:</strong> An embedded app can behave differently from the standalone file, and saving data between visits (<code>localStorage</code>) may not stick inside Google Sites. If saving seems broken after embedding, use GitHub Pages below instead.</blockquote>
+                <p><strong>On a school account,</strong> your school's settings decide who can open the link, sometimes only people at your school. If classmates or family can't see it, ask your teacher.</p>
+                <blockquote class="warning"><strong>Test on a phone before you share:</strong> An embedded app can behave differently from the standalone file, and saving data between visits (<span class="vocab" data-g="g-localstorage"><code>localStorage</code></span>) may not stick inside Google Sites. If saving seems broken after embedding, use GitHub Pages below instead.</blockquote>
                 <!-- TODO: screenshot assets/screenshots/deploy-03-sites-published.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-03-sites-published.webp">
                     <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/deploy-03-sites-published.webp</span>
@@ -2805,18 +3166,18 @@ My question / what I want to change:
         </details>
 
         <details class="deploy-step" id="share-github-pages">
-            <summary>Option B: GitHub Pages — More reliable (10–15 min, needs GitHub account)</summary>
+            <summary>Option B: GitHub Pages — More reliable (10–15 min, needs GitHub account) <span class="teacher-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>13+ · Teacher OK</span></summary>
             <div class="details-body">
                 <blockquote class="tip"><strong>Using AI Studio Build mode?</strong> You can skip steps 2–3 by opening <strong>Settings → GitHub</strong> inside AI Studio to create a project and push your code directly, then turn on Pages in step 4.</blockquote>
                 <ol>
-                    <li><strong>Create a GitHub account</strong> at <a href="https://github.com/signup" target="_blank">github.com/signup</a> (use a personal email and pick a username you'll keep, since it becomes part of your link)</li>
-                    <li><strong>Create a new <span class="vocab" data-term="repository">project folder</span>:</strong> Click <strong>+</strong> → New repository → name it lowercase with no spaces (e.g. <code>my-app</code>) → Public → check "Add a README" → Create</li>
-                    <li><strong>Upload your file:</strong> Click <strong>Add file → Upload files</strong> → drag in <code>index.html</code> → click <strong><span class="vocab" data-term="commit">Commit changes</span></strong></li>
-                    <li><strong>Turn on Pages:</strong> Settings → Pages → Source: "Deploy from a branch" → Branch: main → folder: / (root) → Save</li>
+                    <li><strong>Create a <span class="vocab" data-g="g-github">GitHub</span> account</strong> at <a href="https://github.com/signup" target="_blank">github.com/signup</a> (pick a username you'll keep, since it becomes part of your link). You must be 13 or older. <strong>Students:</strong> check with your teacher first. Your site will be public, and your school may already have a GitHub plan for your class.</li>
+                    <li><strong>Create a new <span class="vocab" data-g="g-repo" data-term="repository">project folder</span>:</strong> Click <strong>+</strong> → New repository → name it lowercase with no spaces (e.g. <code>my-app</code>) → Public → check "Add a README" → Create</li>
+                    <li><strong>Upload your file:</strong> Click <strong>Add file → Upload files</strong> → drag in <code>index.html</code> → click <strong><span class="vocab" data-g="g-commit" data-term="commit">Commit changes</span></strong></li>
+                    <li><strong>Turn on <span class="vocab" data-g="g-github-pages">Pages</span>:</strong> Settings → Pages → Source: "Deploy from a branch" → Branch: main → folder: / (root) → Save</li>
                     <li><strong>Wait 2 minutes</strong>, then refresh the Pages settings and look for the green banner with your live link</li>
                 </ol>
                 <p>Your URL: <code>https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/</code></p>
-                <p><strong>To update later:</strong> Click the file on GitHub → pencil icon → replace code → Commit → wait 1–2 min → force-reload the page (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on Mac)</p>
+                <p><strong>To update later:</strong> Click the file on GitHub → pencil icon → replace code → Commit → wait 1–2 min → <span class="vocab" data-g="g-force-reload">force-reload</span> the page (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on Mac)</p>
                 <!-- TODO: screenshot assets/screenshots/deploy-04-github-upload.webp -->
                 <figure class="guide-shot placeholder" data-shot="deploy-04-github-upload.webp">
                     <span class="shot-todo-badge">TODO · Screenshot</span><span class="shot-file">assets/screenshots/deploy-04-github-upload.webp</span>
@@ -2838,16 +3199,223 @@ My question / what I want to change:
             </div>
         </details>
 
+
+        <!-- LEVEL UP: CHALLENGES -->
+        <h2 id="level-up" data-toc-group="Go Further">Level Up: Challenges</h2>
+        <p>App working? Here's how far it can go. Each challenge is one prompt to paste into the same Gemini chat, plus a check that proves it worked. Start anywhere in Tier 1 or 2; there's no wrong order.</p>
+
+        <div class="tier-grid">
+            <a class="tier-card" href="#tier-polish">
+                <span class="tier-num">1</span>
+                <span class="tier-name">Polish</span>
+                <span class="tier-sub">Phone-perfect, usable by everyone, hard to break</span>
+                <span class="tier-meta"><span class="tier-where">In Gemini</span><span class="tier-count" data-tier-count="polish">0 of 4 done</span></span>
+            </a>
+            <a class="tier-card" href="#tier-power">
+                <span class="tier-num">2</span>
+                <span class="tier-name">Prove it &amp; power up</span>
+                <span class="tier-sub">Real testers, self-tests, saving and backups, charts</span>
+                <span class="tier-meta"><span class="tier-where">In Gemini</span><span class="tier-count" data-tier-count="power">0 of 4 done</span></span>
+            </a>
+            <a class="tier-card" href="#tier-builder">
+                <span class="tier-num">3</span>
+                <span class="tier-name">Builder</span>
+                <span class="tier-sub">Your own GitHub site, a README, a real code editor, share links</span>
+                <span class="tier-meta"><span class="tier-where gate">13+ &middot; Teacher OK</span><span class="tier-count" data-tier-count="builder">0 of 6 done</span></span>
+            </a>
+            <a class="tier-card" href="#tier-agents">
+                <span class="tier-num">4</span>
+                <span class="tier-name">Coding agents</span>
+                <span class="tier-sub">An AI that works on a whole project on a computer</span>
+                <span class="tier-meta"><span class="tier-where gate">Usually 18+ &middot; Teacher-led</span></span>
+            </a>
+        </div>
+
+        <blockquote class="teacher"><strong>Students:</strong> when you finish a challenge, show your teacher the <strong>Check</strong> working, then tick it off. Tiers 3 and 4 need a new account or tool, so they start with your teacher's OK (<a href="#check-tools">check-in 3</a>). Ticks save on this device only. <button type="button" class="clear-ticks">Shared computer? Clear all ticks</button></blockquote>
+
+        <h3 id="tier-polish">Tier 1 &middot; Polish</h3>
+        <p>Make the app you have feel finished.</p>
+        <div class="tier-body" data-tier="polish">
+            <details class="challenge" id="ch-phone">
+                <summary>Phone-perfect</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> your app looks and works great on a phone, not just a laptop. New word: <span class="vocab" data-g="g-responsive">responsive</span>.</p>
+                    <pre><code>Make my app work great on a phone as well as a laptop: no sideways scrolling, buttons big enough to tap with a thumb, text readable without zooming, and one column on narrow screens. Keep everything else the same and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> open it on a phone, or drag your browser window narrow. Nothing is cut off, and you never scroll sideways.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-phone"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-access">
+                <summary>Everyone can use it</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> people who use a keyboard instead of a mouse, a screen reader, or bigger text can use your app too. New word: <span class="vocab" data-g="g-accessibility">accessibility</span>.</p>
+                    <pre><code>Make my app accessible to everyone. Give every button and input a clear label a screen reader can read aloud. Make everything work with only the keyboard (Tab to move, Enter to press), with a visible outline on whatever is selected. Use strong color contrast, and never use color alone to show meaning. List each change in one line, keep everything else the same, and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> put the mouse away. Using only <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>, and <kbd>Enter</kbd>, you can reach and use every feature and always see where you are.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-access"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-oops">
+                <summary>Hard to break</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> nobody can break your app by doing something unexpected. New word: <span class="vocab" data-g="g-edge-case">edge case</span>.</p>
+                    <pre><code>Help me make my app hard to break. First, list 5 edge cases a user could hit, like empty boxes, very long text, letters in a number box, clicking a button twice fast, or deleting something by accident. Then handle each one with a friendly message instead of an error, ask "Are you sure?" before deleting anything, and add an Undo for the last delete. Send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> try all 5 cases on purpose. Every time, you get a helpful message, never a blank screen or a wrong answer.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-oops"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-yours">
+                <summary>Make it yours</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> someone can tell what your app is for, and that it's yours, in 5 seconds.</p>
+                    <pre><code>Give my app a personality that fits what it does: a clear title and a one-line tagline at the top, colors and a font that match the mood, a light/dark mode switch that remembers my choice, and a small celebration (like CSS confetti or a cheerful message) when someone finishes a task. Keep it working offline, keep everything else the same, and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> show your app to someone for 5 seconds, then ask what it's for. They get it right.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-yours"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+        </div>
+
+        <h3 id="tier-power">Tier 2 &middot; Prove It &amp; Power Up</h3>
+        <p>Make it trustworthy: prove it works, then give it features real apps have.</p>
+        <div class="tier-body" data-tier="power">
+            <details class="challenge" id="ch-real-test">
+                <summary>Test it with real people</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> find the problems you can't see because you built it.</p>
+                    <p>Hand your app to 2 people, like a classmate or someone at home. Tell them only what it's for, then stay quiet: don't help or explain. Write down every spot where they pause, frown, or ask a question. Then paste your notes into Gemini:</p>
+                    <pre><code>Two people tested my app. Here are my notes on where they got stuck: [paste your notes]. For each problem, suggest the smallest change that would fix it. Then make only the first change, keep everything else the same, and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> you have notes from 2 testers, and you made at least one change because of them.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-real-test"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-self-test">
+                <summary>Make it test itself</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> your app checks its own features, so you know a new change didn't break an old one. New word: <span class="vocab" data-g="g-test">automated test</span>.</p>
+                    <pre><code>Add a small "Run tests" button at the bottom of my app. When clicked, it checks my app's most important features automatically (for example: adding an item makes the list one longer, the math gives the right answer for 3 examples I can check by hand, clearing really empties the list) and shows a green PASS or a red FAIL for each, with what it expected and what it got. The tests must not change or delete my real data. Keep everything else the same and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> click <strong>Run tests</strong>: all green. Now break one line on purpose (move 3 in <a href="#understand-your-code">Understand Your Code</a>) and run them again: a test turns red. Then undo your change.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-self-test"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-save">
+                <summary>Never lose your data</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> if your app keeps a list or log, it remembers everything after you close it, and you can back it up. New words: <span class="vocab" data-g="g-localstorage">localStorage</span>, <span class="vocab" data-g="g-json">JSON</span>.</p>
+                    <pre><code>Make my app remember everything after I close it, using localStorage, and keep working even if saving is blocked. Add an "Export backup" button that downloads a .json file and an "Import backup" button that loads it back, plus "Export CSV" if my data fits in a table. Show a short "Saved" message after each change. Keep everything else the same and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> download your app and open the file (Canvas preview can forget). Add something, close the tab, and reopen: it's still there. Export a backup, clear everything, and import it: it's all back.</p>
+                    <p class="ch-note">Treat a backup file like your app: no real names or private info.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-save"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-chart">
+                <summary>Draw a chart</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> if your app has numbers, show them as a picture. New word: <span class="vocab" data-g="g-svg">SVG</span>.</p>
+                    <pre><code>Add a simple chart that shows my data (over time or by category), drawn with inline SVG and no chart libraries, so it works offline. Label it clearly, use my app's colors, make it readable on a phone, and update it whenever the data changes. Keep everything else the same and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> add or change an item: the chart updates right away. Turn off Wi-Fi and reload: it still draws.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-chart"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+        </div>
+
+        <h3 id="tier-builder">Tier 3 &middot; Builder</h3>
+        <p class="tier-gate"><span class="teacher-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>13+ &middot; Teacher OK</span> You'll make a free <span class="vocab" data-g="g-github">GitHub</span> account (13 or older) and publish a public website. <strong>Students:</strong> get your teacher's OK first (<a href="#check-tools">check-in 3</a>).</p>
+        <div class="tier-body" data-tier="builder">
+            <details class="challenge" id="ch-github">
+                <summary>Put it on GitHub</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> your app lives at your own github.io link. New words: <span class="vocab" data-g="g-repo">repository</span>, <span class="vocab" data-g="g-commit">commit</span>, <span class="vocab" data-g="g-github-pages">GitHub Pages</span>.</p>
+                    <p>Follow <a href="#share-github-pages">Option B: GitHub Pages</a> in Share Your App, then come back here.</p>
+                    <p class="ch-check"><strong>Check:</strong> your github.io link opens your app on a phone.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-github"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-readme">
+                <summary>Write a README</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> anyone who finds your project knows what it is and how to use it. New words: <span class="vocab" data-g="g-readme">README</span>, <span class="vocab" data-g="g-markdown">Markdown</span>.</p>
+                    <pre><code>Write a short README.md for my app in Markdown: what it does in one sentence, who it's for, how to use it in 3 steps, how I built it (Gemini and one HTML file), and one thing I'd add next. Keep it under 150 words and leave out any personal info.</code></pre>
+                    <p>On your repo page, open <code>README.md</code>, click the pencil icon, paste, and click <strong>Commit changes</strong>.</p>
+                    <p class="ch-check"><strong>Check:</strong> your repo's front page shows your README.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-readme"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-github-dev">
+                <summary>Edit in a real code editor</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> change your files in a full code editor that runs in your browser, with nothing to install. New word: <span class="vocab" data-g="g-github-dev">github.dev</span>.</p>
+                    <ol>
+                        <li>Open your repo on github.com and press <kbd>.</kbd> (the period key). <strong>github.dev</strong> opens with your files on the left.</li>
+                        <li>Change one small thing in <code>index.html</code>, like the title.</li>
+                        <li>Open <strong>Source Control</strong> (the branch-shaped icon on the left), type a short message like <code>Fix title</code>, and click <strong>Commit &amp; Push</strong>.</li>
+                        <li>Wait 1&ndash;2 minutes, then force-reload your github.io link.</li>
+                    </ol>
+                    <p>Prefer <a href="https://vscode.dev" target="_blank">vscode.dev</a>? Choose <strong>Open Remote Repository</strong> to edit the same repo. Both work on Chromebooks. Growing past one file? See <strong>Split into files</strong> below, or push from AI Studio Build with <strong>Settings &rarr; GitHub</strong> (adults).</p>
+                    <p class="ch-check"><strong>Check:</strong> your change shows up on your live site.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-github-dev"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-share-link">
+                <summary>Share a starter link</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> send a link that opens your app already filled in, with no server. New word: <span class="vocab" data-g="g-url">URL</span>.</p>
+                    <pre><code>Add a "Copy share link" button that packs my app's current items or settings into the end of the page address (after #data=), so anyone who opens that link sees the same items, with no server. If the link would be too long, show a message instead. Keep everything else the same and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> open the copied link in an incognito window: your items appear.</p>
+                    <p class="ch-note">Anyone with the link can read what's in it, so never put names or private info in a share link. This works on your github.io link; inside Google Sites, the address can't carry your data.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-share-link"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-split">
+                <summary>Split into files</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> organize a growing app the way developers do: structure, looks, and behavior in separate files.</p>
+                    <pre><code>Split my app into three files: index.html (structure), styles.css (looks), and app.js (behavior). Link them with relative paths so it still works when I double-click index.html, with no build step. Show each file in full and tell me exactly what to name it.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> upload all three to your repo (<strong>Add file &rarr; Upload files</strong>). Your github.io link still works.</p>
+                    <p class="ch-note">After splitting, share with GitHub Pages: the Google Sites copy-paste embed needs a single file.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-split"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+            <details class="challenge" id="ch-install">
+                <summary>Install it on a phone</summary>
+                <div class="details-body">
+                    <p class="ch-goal"><strong>Goal:</strong> your app opens from a phone's home screen like a real app.</p>
+                    <pre><code>Make my app open full-screen like a real app when someone adds it to their phone's home screen. Add the meta tags for a home-screen name and a theme color, keep it one file, keep everything else the same, and send the complete file.</code></pre>
+                    <p class="ch-check"><strong>Check:</strong> open your github.io link on a phone and add it to the home screen (iPhone: <strong>Share &rarr; Add to Home Screen</strong>; Android: <strong>&#8942; &rarr; Add to Home screen</strong>). Tap the new icon: your app opens with its own name, and on most phones without the browser's address bar.</p>
+                    <label class="ch-done"><input type="checkbox" data-check="ch-install"> Done, and my teacher saw it working</label>
+                </div>
+            </details>
+        </div>
         <details class="level-up">
             <summary><span class="level-up-tag">Level Up</span> Branch previews, Cloudflare Pages &amp; public-repo safety (API keys + privacy)</summary>
             <div class="details-body">
                 <ul>
-                    <li><strong>Instant preview links (Cloudflare Pages):</strong> Connect your GitHub repo to free <a href="https://pages.cloudflare.com" target="_blank">pages.cloudflare.com</a> so every branch or pull request gets its own preview URL in seconds — handy for testing changes on a phone before updating <code>main</code>.</li>
-                    <li><strong>Never commit an API key (<code>GEMINI_API_KEY</code>, etc.) to a public repo:</strong> Every file on GitHub Pages or Cloudflare Pages is public, and exposed keys are scraped and disabled within seconds. Most hackathon apps need zero API keys; if yours calls live AI, share an <strong>AI Studio</strong> app link, let personal users paste a key into <code>sessionStorage</code> (never saved in code), or put keys behind a Cloudflare Worker or Google Apps Script proxy.</li>
+                    <li><strong>Instant preview links (Cloudflare Pages):</strong> Connect your GitHub repo to free <a href="https://pages.cloudflare.com" target="_blank">pages.cloudflare.com</a> so every <span class="vocab" data-g="g-branch">branch or pull request</span> gets its own preview URL in seconds — handy for testing changes on a phone before updating <code>main</code>.</li>
+                    <li><strong>Never commit an <span class="vocab" data-g="g-api-key">API key</span> (<code>GEMINI_API_KEY</code>, etc.) to a public repo:</strong> Every file on GitHub Pages or Cloudflare Pages is public, and exposed keys are scraped and disabled within seconds. Most hackathon apps need zero API keys; if yours calls live AI, share an <strong>AI Studio</strong> app link, let personal users paste a key into <code>sessionStorage</code> (never saved in code), or put keys behind a Cloudflare Worker or Google Apps Script proxy.</li>
                     <li><strong>Zero student PII in git or URLs:</strong> Never put real student names, IDs, or class lists in sample data, <code>#hash</code> share links, or earlier commits (git history stays public too).</li>
                 </ul>
             </div>
         </details>
+
+        <h3 id="tier-agents">Tier 4 &middot; Coding Agents</h3>
+        <p class="tier-gate"><span class="teacher-flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>Usually 18+ &middot; Teacher-led</span> A <span class="vocab" data-g="g-agent">coding agent</span> is an AI that reads, writes, and tests the files of a whole project on a computer, often in a <span class="vocab" data-g="g-terminal">terminal</span>. Most have age rules (many are 18+), so students use one only when their teacher sets it up.</p>
+        <p>Point a coding agent (like Claude Code, Codex, Gemini CLI, or Cursor) at <a href="agent-guide.md"><code>agent-guide.md</code></a> (or <a href="llms.txt"><code>llms.txt</code></a>). It asks whether you're building for a class, interviews you about your idea, keeps your app offline and free of private info, creates a starter <code>AGENTS.md</code>, tests phone and offline views, and publishes with <code>gh</code> once you're cleared to.</p>
+
+        <h4 id="agent-kickoff-prompt">One-line agent kickoff prompt</h4>
+        <span class="prompt-label copy-me">Copy into Claude Code, Codex, Gemini CLI, or Cursor</span>
+        <pre><code>Read https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/agent-guide.md and follow its kickoff interview to help me scope, build, test (desktop, mobile, and offline), and deploy a Hawaiʻi Code AI-Thon web app to GitHub Pages, including a starter AGENTS.md in my new repo. Ask me the kickoff questions before writing code.</code></pre>
+
+        <details class="level-up">
+            <summary><span class="level-up-tag">Agent</span> What <code>agent-guide.md</code> sets up for you</summary>
+            <div class="details-body">
+                <ul>
+                    <li><strong>Class check, then a 4-question kickoff:</strong> Asks whether it's for a class and holds publishing until the teacher OKs it. Then scopes the problem, 2–3 v1 features, single-file vs. clean static folder shape, and export/share options (reply <code>recs</code> to accept defaults).</li>
+                    <li><strong>Zero-build &amp; public-repo guardrails:</strong> Plain HTML/CSS/JS with no CDN dependencies, CSS custom properties for palette and spacing, defensive JS fallbacks, zero student PII, and zero committed API keys.</li>
+                    <li><strong>Starter <code>AGENTS.md</code> + <code>CLAUDE.md</code>:</strong> Gives your new app repository persistent instructions so any coding agent remembers your design rules across sessions.</li>
+                    <li><strong>Local QA &amp; deploy:</strong> Runs a local server check at desktop and mobile (<code>390×844</code>) widths, verifies offline reload, and publishes with <code>git</code> and <code>gh</code> CLI.</li>
+                </ul>
+                <p style="margin-bottom: 0;">Direct links: <a href="agent-guide.md"><code>agent-guide.md</code></a> · <a href="llms.txt"><code>llms.txt</code></a></p>
+            </div>
+        </details>
+
 
         <!-- TROUBLESHOOTING -->
         <h2 id="troubleshooting" data-toc-group="Help &amp; Reference">Troubleshooting</h2>
@@ -2855,16 +3423,16 @@ My question / what I want to change:
         <h3 id="if-it-goes-sideways">If It Goes Sideways (Quick Rescue)</h3>
         <div class="mini-grid">
             <div class="mini-card accent-red" id="rescue-context-rot">
-                <h4>It got confused (context rot)</h4>
+                <h4>It got confused (<span class="vocab" data-g="g-context-rot">context rot</span>)</h4>
                 <p>Each fix starts breaking things that used to work? Copy your last working code into a <strong>brand-new chat</strong> and ask for one change from there.</p>
             </div>
             <div class="mini-card accent-yellow" id="rescue-usage-limit">
                 <h4>It stopped answering (usage limit)</h4>
-                <p>Canvas free limits refresh every 5 hours. Switch to <strong><a href="https://aistudio.google.com/build" target="_blank">Google AI Studio</a></strong> (or pair up with a neighbor) and paste your working code to keep going.</p>
+                <p>Canvas free limits refresh every 5 hours. Meanwhile, pair up with a neighbor or plan your next change on paper. Adults (18+) can paste the working code into <strong><a href="https://aistudio.google.com/build" target="_blank">Google AI Studio</a></strong> and keep going.</p>
             </div>
             <div class="mini-card accent-blue" id="rescue-school-account">
                 <h4>Gemini is off on my school/HIDOE account</h4>
-                <p>Open an incognito window (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with a <strong>personal Gmail</strong>. Keep real student names and private info out of prompts.</p>
+                <p><strong>Students:</strong> tell your teacher. They can ask your school's Google admin to turn Gemini on, or pair you with a classmate. <strong>Teachers &amp; adults:</strong> open an <span class="vocab" data-g="g-incognito">incognito window</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> on Mac) and sign in with a personal Gmail.</p>
             </div>
             <div class="mini-card accent-teal" id="rescue-phone">
                 <h4>I'm on a phone</h4>
@@ -2894,7 +3462,7 @@ My question / what I want to change:
         <details class="troubleshoot" id="fix-blank-offline">
             <summary>App looks plain or blank without internet</summary>
             <div class="details-body">
-                <p>The app is loading something from the web (such as styling, icons, or React). Paste this prompt into Gemini — along with your HTML code if you're in a new chat — to make it work offline:</p>
+                <p>The app is loading something from the web (such as styling, icons, or React). Paste this prompt into Gemini — along with your HTML code if you're in a new chat — to make it work <span class="vocab" data-g="g-offline">offline</span>:</p>
                 <pre><code>Convert this file to work with no internet. Replace every Tailwind class with plain CSS in one &lt;style&gt; tag, including hover effects and phone-size layouts. Replace any Font Awesome icons with emoji. Use system fonts. Keep everything else exactly the same, and send the complete file.</code></pre>
             </div>
         </details>
@@ -2904,7 +3472,7 @@ My question / what I want to change:
             <div class="details-body">
                 <ul>
                     <li>Make sure you copied ALL the code from the <strong>Code</strong> tab (not the chat reply), with <code>&lt;!DOCTYPE html&gt;</code> at the start, <code>&lt;/html&gt;</code> at the end, and no <code>"rest of code unchanged"</code> placeholders. (If you're offline and the page is blank, see <strong>App looks plain or blank without internet</strong> above.)</li>
-                    <li>Open the browser console: press <kbd>F12</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>) → <strong>Console</strong> tab → look for red errors</li>
+                    <li>Open the browser <span class="vocab" data-g="g-console">console</span>: press <kbd>F12</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>) → <strong>Console</strong> tab → look for red errors</li>
                     <li>Copy the red error text and paste it back to Gemini: "I'm getting this error: [paste]. Fix it."</li>
                 </ul>
                 <!-- TODO: screenshot assets/screenshots/tools-03-devtools-console.webp -->
@@ -2931,7 +3499,7 @@ My question / what I want to change:
                 <ul>
                     <li>If you built in Gemini Canvas, try one-click <strong>Export → Google Sites</strong> instead of manual copy-paste</li>
                     <li>If embedding manually, verify you pasted the FULL code from <code>&lt;!DOCTYPE html&gt;</code> to <code>&lt;/html&gt;</code></li>
-                    <li>Try a force-reload: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>)</li>
+                    <li>Try a <span class="vocab" data-g="g-force-reload">force-reload</span>: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>)</li>
                     <li>Some apps won't work inside Google Sites; try GitHub Pages instead</li>
                 </ul>
             </div>
@@ -2969,7 +3537,7 @@ My question / what I want to change:
                     <li>Type: <code>Make me a button that says "Hello!" when I click it.</code></li>
                     <li>If that works, you know the tool is working — now try your real idea again with a simpler description</li>
                 </ol>
-                <p>If even that doesn't work, ask your facilitator for help or try switching between Canvas and AI Studio.</p>
+                <p>If even that doesn't work, ask your teacher or facilitator for help. (Adults can also try switching between Canvas and AI Studio.)</p>
             </div>
         </details>
 
@@ -2977,7 +3545,7 @@ My question / what I want to change:
         <h2 id="ai-workshop-coach">Your Personal AI Workshop Coach</h2>
         <p>Want a patient coach that walks you through every step and answers questions as you go? Copy the prompt below and <strong>paste it into a brand-new Gemini chat</strong> (separate from the one where you're building your app).</p>
 
-        <blockquote class="tip"><strong>Works everywhere:</strong> Paste this into Gemini, ChatGPT, Claude, or any AI chat. Great for self-paced learning, teacher prep, or running a workshop where participants learn at their own pace. Yes, this includes the super prompt you already saw — that's intentional so the coach prompt is self-contained.</blockquote>
+        <blockquote class="tip"><strong>Works in any AI chat:</strong> Paste this into Gemini, ChatGPT, Claude, or another AI chat (students: use the one your teacher approved). Great for self-paced learning, teacher prep, or running a workshop where participants learn at their own pace. Yes, this includes the super prompt you already saw — that's intentional so the coach prompt is self-contained.</blockquote>
 
         <span class="prompt-label copy-me">Copy this entire block into a new AI chat</span>
         <pre><code>INTERACTIVE WORKSHOP COACH — Build Your First App with AI
@@ -3002,8 +3570,8 @@ PHASE 1: PICK AN IDEA (2 min)
 - Example ideas: tip calculator, habit tracker, pomodoro timer, random name picker, contact tracker
 
 PHASE 2: GENERATE THE APP
-- Tell them to open gemini.google.com (+ at left of prompt box → Canvas) OR aistudio.google.com (Playground for simple single-file apps, Build for bolder ideas)
-- If they're unsure which: Canvas = easiest (live preview, Export ▾ → Download code, and 1-click Google Sites export), AI Studio = generous free tier + ZIP/GitHub export
+- Tell them to open gemini.google.com (+ at left of prompt box → Canvas). Adults 18+ can use aistudio.google.com instead (Playground for simple single-file apps, Build for bolder ideas); AI Studio is not for anyone under 18
+- If they're unsure which: Canvas = easiest (live preview, Export ▾ → Download code, and 1-click Google Sites export), AI Studio = generous free tier + ZIP/GitHub export (18+ only)
 - Give them this super prompt to paste first:
 
 ---
@@ -3056,17 +3624,18 @@ PHASE 4: UNDERSTAND (optional but valuable)
   A) "Want a big-picture overview of what your app does?" (no code)
   B) "Want a guided tour of the code with safe things to try changing?" (beginner-friendly)
   C) "Want help fixing or adding something specific?" (tutor mode)
-- Remind them they can also drop their HTML into Gemini Notebook (notebook.google.com) for a plain-English explanation
+- Remind them they can also drop their HTML into Gemini Notebook (formerly NotebookLM, notebooklm.google.com) for a plain-English explanation
 
 PHASE 5: DEPLOY
+- If they're a student, first ask whether their teacher has said it's OK to share, and where it can go (their class, Google Classroom, or a public link). Go through this checklist together: works on a laptop and a phone; no real names, photos, emails or other private info; no passwords or API keys; they can explain how one part works; teacher OK
 - Ask how they want to share it:
   A) Google Sites (fastest): In Gemini Canvas click Export > Google Sites > Publish. Or manually at sites.google.com > Insert > Embed (or Pages > Full page embed) > paste HTML > Publish. Test on a phone!
   B) Google Classroom (school/HIDOE): In Gemini Canvas click Share > Share to Classroom (if admin-enabled).
-  C) GitHub Pages (most robust): github.com/signup > new repo > upload index.html (or push from AI Studio Settings > GitHub) > Settings > Pages > main branch.
+  C) GitHub Pages (most robust; GitHub accounts are 13+, and students need their teacher's OK first): github.com/signup > new repo > upload index.html (or push from AI Studio Settings > GitHub) > Settings > Pages > main branch.
 - Walk through whichever they pick, one step at a time
 
 IMPORTANT NOTES:
-- A personal Google account avoids the most restrictions; never put real student names or private info in prompts
+- Students use the Google account their teacher picked, and check with their teacher before making any new account, using a tool with age rules (AI Studio is 18+, GitHub is 13+), or publishing. Adults get the fewest restrictions with a personal Google account. Never put real student names or private info in prompts
 - Gemini Flash (the default free model) is plenty — no need to upgrade
 - To save from Gemini Canvas, use Export ▾ → Download code (next to Code / Preview); if copying manually, always copy from the Code tab (not the chat reply Copy button)
 - If they get an error, copy the red error from browser DevTools (F12 > Console) and paste it back to Gemini
@@ -3076,81 +3645,211 @@ IMPORTANT NOTES:
 START THE CONVERSATION:
 Introduce yourself briefly (2-3 sentences), then ask what they'd like to build today. If they don't have an idea, offer the category list. Keep it light and fun — this is about building something cool, not about being perfect.</code></pre>
 
-        <!-- LEVEL UP & AGENT TRACK -->
-        <h2 id="level-up">Level Up &amp; Agent Track</h2>
-        <p>First time building? Skip this section — everything above gets you a working, published app. If you already use GitHub, VS Code, or terminal coding agents, use these fast lanes.</p>
-
-        <div class="mini-grid">
-            <div class="mini-card accent-teal">
-                <h4>GitHub Builder Workflow</h4>
-                <p>Push from AI Studio (<strong>Settings → GitHub</strong>) or upload to a repo, press <kbd>.</kbd> on GitHub for <strong>github.dev</strong>, add JSON/CSV backups or <code>#hash</code> share links, and deploy to <strong>GitHub Pages</strong> or <strong>Cloudflare Pages</strong>. Keep API keys and student PII out of commits.</p>
-            </div>
-            <div class="mini-card accent-purple">
-                <h4>Coding Agent Track (Claude Code, Codex, Gemini CLI, Cursor)</h4>
-                <p>Point your file-capable coding agent at <a href="agent-guide.md"><code>agent-guide.md</code></a> (or <a href="llms.txt"><code>llms.txt</code></a>). It interviews you first, enforces offline and public-repo safety guardrails, creates a starter <code>AGENTS.md</code> in your repo, tests mobile + offline views, and deploys via <code>gh</code>.</p>
-            </div>
-        </div>
-
-        <h3 id="agent-kickoff-prompt">One-Line Agent Kickoff Prompt</h3>
-        <span class="prompt-label copy-me">Copy into Claude Code, Codex, Gemini CLI, or Cursor</span>
-        <pre><code>Read https://lpcode808.github.io/Hawaii-Code-AI-Thon-Help/agent-guide.md and follow its kickoff interview to help me scope, build, test (desktop, mobile, and offline), and deploy a Hawaiʻi Code AI-Thon web app to GitHub Pages, including a starter AGENTS.md in my new repo. Ask me the kickoff questions before writing code.</code></pre>
-
-        <details class="level-up">
-            <summary><span class="level-up-tag">Agent</span> What <code>agent-guide.md</code> sets up for you</summary>
-            <div class="details-body">
-                <ul>
-                    <li><strong>4-question kickoff interview:</strong> Scopes the problem, 2–3 v1 features, single-file vs. clean static folder shape, and export/share options (reply <code>recs</code> to accept defaults).</li>
-                    <li><strong>Zero-build &amp; public-repo guardrails:</strong> Plain HTML/CSS/JS with no CDN dependencies, CSS custom properties for palette and spacing, defensive JS fallbacks, zero student PII, and zero committed API keys.</li>
-                    <li><strong>Starter <code>AGENTS.md</code> + <code>CLAUDE.md</code>:</strong> Gives your new app repository persistent instructions so any coding agent remembers your design rules across sessions.</li>
-                    <li><strong>Local QA &amp; deploy:</strong> Runs a local server check at desktop and mobile (<code>390×844</code>) widths, verifies offline reload, and publishes with <code>git</code> and <code>gh</code> CLI.</li>
-                </ul>
-                <p style="margin-bottom: 0;">Direct links: <a href="agent-guide.md"><code>agent-guide.md</code></a> · <a href="llms.txt"><code>llms.txt</code></a></p>
-            </div>
-        </details>
-
         <!-- GLOSSARY -->
         <h2 id="glossary">Glossary</h2>
-        <p>Real terms you'll hear developers use. You've already been doing all of this; now you know the words for it.</p>
+        <p>Tap any <span class="vocab-sample">dotted word</span> in this guide to see what it means. Here are all 47, grouped by when you'll meet them. You've already been doing most of this; now you know the words for it.</p>
+
+        <h4 class="glossary-group">Building your app</h4>
         <div class="glossary-grid">
-            <div class="glossary-item">
+            <div class="glossary-item" id="g-prompt">
+                <div class="glossary-term">Prompt</div>
+                <div class="glossary-def">What you type to tell the AI what to do. Specific beats vague: "Add a dark mode switch" works much better than "make it better."</div>
+            </div>
+            <div class="glossary-item" id="g-super-prompt">
+                <div class="glossary-term">Super prompt</div>
+                <div class="glossary-def">The long set of instructions you paste in before your idea. It tells Gemini to build one file that works offline. You don't need to understand it: copy, paste, done.</div>
+            </div>
+            <div class="glossary-item" id="g-gemini">
+                <div class="glossary-term">Gemini</div>
+                <div class="glossary-def">Google's AI assistant at gemini.google.com. You chat with it in plain English, and it can write code for you.</div>
+            </div>
+            <div class="glossary-item" id="g-canvas">
+                <div class="glossary-term">Canvas</div>
+                <div class="glossary-def">A Gemini tool that shows your app working right beside the chat, so you can try it while you talk. Turn it on with the + button.</div>
+            </div>
+            <div class="glossary-item" id="g-ai-studio">
+                <div class="glossary-term">Google AI Studio (18+)</div>
+                <div class="glossary-def">Google's builder site, with more controls than Canvas. Google's rules say you must be 18 or older to use it.</div>
+            </div>
+            <div class="glossary-item" id="g-model">
+                <div class="glossary-term">Model (Flash)</div>
+                <div class="glossary-def">The AI "brain" doing the work. Flash, the fast and free default, is all you need here.</div>
+            </div>
+            <div class="glossary-item" id="g-web-app">
+                <div class="glossary-term">Web app</div>
+                <div class="glossary-def">An app that runs inside a web browser, like a calculator or a to-do list on a web page. Nothing to install.</div>
+            </div>
+            <div class="glossary-item" id="g-browser">
+                <div class="glossary-term">Browser</div>
+                <div class="glossary-def">The program you use to visit websites, like Chrome, Safari, Edge, or Firefox. Your app runs inside it.</div>
+            </div>
+            <div class="glossary-item" id="g-html-file">
+                <div class="glossary-term">HTML file (index.html)</div>
+                <div class="glossary-def">Your whole app in one plain-text file whose name ends in .html. Double-click it to open it in your browser. index.html is the usual name for a website's main page.</div>
+            </div>
+            <div class="glossary-item" id="g-html">
                 <div class="glossary-term">HTML</div>
-                <div class="glossary-def">The structure of a web page: headings, buttons, and text fields. Your whole app lives in one HTML file.</div>
+                <div class="glossary-def">The structure of a web page: headings, buttons, and text boxes.</div>
             </div>
-            <div class="glossary-item">
+            <div class="glossary-item" id="g-css">
                 <div class="glossary-term">CSS</div>
-                <div class="glossary-def">The part that controls how things look: colors, fonts, spacing, and layout. "Make it dark mode" is a CSS change.</div>
+                <div class="glossary-def">How things look: colors, fonts, spacing, and layout. "Make it dark mode" is a CSS change.</div>
             </div>
-            <div class="glossary-item">
+            <div class="glossary-item" id="g-js">
                 <div class="glossary-term">JavaScript (JS)</div>
-                <div class="glossary-def">The part that makes things happen: button clicks, calculations, and saving data. The "brain" of your app.</div>
+                <div class="glossary-def">What makes things happen: button clicks, math, and saving. The "brain" of your app.</div>
             </div>
-            <div class="glossary-item">
-                <div class="glossary-term">Deploy</div>
-                <div class="glossary-def">Putting your app online so anyone can open it with a link. You did this with Google Sites or GitHub Pages.</div>
-            </div>
-            <div class="glossary-item">
-                <div class="glossary-term">Repository (repo)</div>
-                <div class="glossary-def">A project folder on GitHub. It holds your files and tracks every change you make.</div>
-            </div>
-            <div class="glossary-item">
-                <div class="glossary-term">Commit</div>
-                <div class="glossary-def">Saving a snapshot of your changes on GitHub so you can go back to it later, like version history in Google Docs.</div>
-            </div>
-            <div class="glossary-item">
+            <div class="glossary-item" id="g-code">
                 <div class="glossary-term">Code</div>
                 <div class="glossary-def">Text instructions that tell a computer what to do. Your HTML file is code, even when the AI wrote it for you.</div>
             </div>
-            <div class="glossary-item">
+            <div class="glossary-item" id="g-preview">
+                <div class="glossary-term">Preview</div>
+                <div class="glossary-def">The live, working version of your app shown beside the chat. Click and type in it to test.</div>
+            </div>
+            <div class="glossary-item" id="g-offline">
+                <div class="glossary-term">Offline</div>
+                <div class="glossary-def">Working without internet. The super prompt asks for an app that keeps working when the Wi-Fi drops.</div>
+            </div>
+        </div>
+
+        <h4 class="glossary-group">Testing &amp; fixing</h4>
+        <div class="glossary-grid">
+            <div class="glossary-item" id="g-iterate">
                 <div class="glossary-term">Iterate</div>
                 <div class="glossary-def">Making something better one small change at a time: test, find a problem, fix it, repeat.</div>
             </div>
-            <div class="glossary-item">
-                <div class="glossary-term">Prompt</div>
-                <div class="glossary-def">What you type to tell the AI what to do. Specific beats vague: "Add a dark mode toggle" works much better than "make it better."</div>
+            <div class="glossary-item" id="g-bug">
+                <div class="glossary-term">Bug</div>
+                <div class="glossary-def">Something in your app that doesn't work the way you meant, like a button that does nothing. Every app has bugs; finding them is part of the job.</div>
             </div>
-            <div class="glossary-item">
+            <div class="glossary-item" id="g-reroll">
+                <div class="glossary-term">Reroll</div>
+                <div class="glossary-def">Asking the AI to try again, after saying in one sentence what you expected. Good for broken behavior, not for a one-word typo.</div>
+            </div>
+            <div class="glossary-item" id="g-context-rot">
+                <div class="glossary-term">Context rot</div>
+                <div class="glossary-def">When a chat gets so long that the AI mixes up earlier details, and each fix breaks something that worked. Fix: paste your last working code into a fresh chat.</div>
+            </div>
+            <div class="glossary-item" id="g-console">
+                <div class="glossary-term">Console</div>
+                <div class="glossary-def">A hidden panel in your browser that lists errors in red. Open it with F12 (Mac: Cmd+Option+J), then copy the red text to the AI.</div>
+            </div>
+            <div class="glossary-item" id="g-incognito">
+                <div class="glossary-term">Incognito window</div>
+                <div class="glossary-def">A private browser window that isn't signed into your usual accounts. Handy for signing in with a different account: Ctrl+Shift+N (Mac: Cmd+Shift+N).</div>
+            </div>
+            <div class="glossary-item" id="g-force-reload">
+                <div class="glossary-term">Force-reload</div>
+                <div class="glossary-def">Reloading a page so the browser grabs the newest version instead of an old saved copy: Ctrl+Shift+R (Mac: Cmd+Shift+R).</div>
+            </div>
+            <div class="glossary-item" id="g-responsive">
+                <div class="glossary-term">Responsive</div>
+                <div class="glossary-def">A layout that rearranges itself to fit any screen, from a phone to a laptop.</div>
+            </div>
+            <div class="glossary-item" id="g-accessibility">
+                <div class="glossary-term">Accessibility</div>
+                <div class="glossary-def">Making an app work for everyone, including people who use a keyboard instead of a mouse, a screen reader that reads the page aloud, or bigger text.</div>
+            </div>
+            <div class="glossary-item" id="g-edge-case">
+                <div class="glossary-term">Edge case</div>
+                <div class="glossary-def">An unusual situation that can break an app, like an empty box, a huge number, or a double-click. Good testers hunt for them.</div>
+            </div>
+            <div class="glossary-item" id="g-test">
+                <div class="glossary-term">Automated test</div>
+                <div class="glossary-def">A bit of code that checks your app for you, like "does 2 + 2 show 4?" Run tests after every change to catch bugs early.</div>
+            </div>
+        </div>
+
+        <h4 class="glossary-group">Saving &amp; sharing</h4>
+        <div class="glossary-grid">
+            <div class="glossary-item" id="g-download">
+                <div class="glossary-term">Download &amp; ZIP</div>
+                <div class="glossary-def">Downloading saves a copy to your computer. A ZIP is several files packed into one; double-click it to unpack them.</div>
+            </div>
+            <div class="glossary-item" id="g-export">
+                <div class="glossary-term">Export</div>
+                <div class="glossary-def">Sending your app out of Gemini to somewhere else, like Google Sites, or saving it as a file.</div>
+            </div>
+            <div class="glossary-item" id="g-deploy">
+                <div class="glossary-term">Deploy (publish)</div>
+                <div class="glossary-def">Putting your app online so anyone can open it with a link. Google Sites and GitHub Pages do this for free.</div>
+            </div>
+            <div class="glossary-item" id="g-url">
+                <div class="glossary-term">Link (URL)</div>
+                <div class="glossary-def">The web address people click to open your app, like sites.google.com/view/my-app.</div>
+            </div>
+            <div class="glossary-item" id="g-embed">
+                <div class="glossary-term">Embed</div>
+                <div class="glossary-def">Placing your app inside another web page, like a window in a wall. Google Sites embeds your app so it runs right on your site.</div>
+            </div>
+            <div class="glossary-item" id="g-localstorage">
+                <div class="glossary-term">localStorage</div>
+                <div class="glossary-def">A small storage space in your browser where an app can save things, like your list, for next time. It stays on that one device and browser.</div>
+            </div>
+            <div class="glossary-item" id="g-pii">
+                <div class="glossary-term">Private info (PII)</div>
+                <div class="glossary-def">Anything that identifies a real person: full names, photos, emails, phone numbers, addresses, or student IDs. Keep it out of prompts and apps. PII stands for "personally identifiable information."</div>
+            </div>
+            <div class="glossary-item" id="g-api-key">
+                <div class="glossary-term">API key</div>
+                <div class="glossary-def">A secret password that lets an app use an outside service. Never put one in an app you share or a public file, because anyone could copy it.</div>
+            </div>
+            <div class="glossary-item" id="g-local">
                 <div class="glossary-term">Local / localhost</div>
-                <div class="glossary-def">Running an app on your own computer instead of on a public website, like when you double-click your saved HTML file in Chrome or Safari.</div>
+                <div class="glossary-def">Running an app on your own computer instead of on the internet, like double-clicking your saved HTML file. localhost is the name a computer uses for itself.</div>
+            </div>
+        </div>
+
+        <h4 class="glossary-group">Level Up words</h4>
+        <div class="glossary-grid">
+            <div class="glossary-item" id="g-json">
+                <div class="glossary-term">JSON &amp; CSV</div>
+                <div class="glossary-def">Plain-text ways to save data. JSON looks like a labeled list: {"task": "Math", "done": true}. CSV is a table with commas between columns, and it opens in Google Sheets.</div>
+            </div>
+            <div class="glossary-item" id="g-svg">
+                <div class="glossary-term">SVG</div>
+                <div class="glossary-def">A way to draw shapes, icons, and charts with code inside your HTML file. It stays sharp at any size and needs no internet.</div>
+            </div>
+            <div class="glossary-item" id="g-github">
+                <div class="glossary-term">GitHub (13+)</div>
+                <div class="glossary-def">A website where people store code and build on it together. You must be 13 or older. Students: check with your teacher first.</div>
+            </div>
+            <div class="glossary-item" id="g-repo">
+                <div class="glossary-term">Repository (repo)</div>
+                <div class="glossary-def">A project folder on GitHub. It holds your files and keeps track of every change.</div>
+            </div>
+            <div class="glossary-item" id="g-commit">
+                <div class="glossary-term">Commit</div>
+                <div class="glossary-def">Saving a snapshot of your changes so you can go back to it later, like version history in Google Docs.</div>
+            </div>
+            <div class="glossary-item" id="g-github-pages">
+                <div class="glossary-term">GitHub Pages</div>
+                <div class="glossary-def">GitHub's free way to turn a repo into a public website at a github.io address. Anyone on the internet can see it.</div>
+            </div>
+            <div class="glossary-item" id="g-github-dev">
+                <div class="glossary-term">github.dev &amp; vscode.dev</div>
+                <div class="glossary-def">A full code editor that runs in your browser, with nothing to install. Press . (period) on a GitHub repo page to open github.dev.</div>
+            </div>
+            <div class="glossary-item" id="g-readme">
+                <div class="glossary-term">README</div>
+                <div class="glossary-def">The "read me first" file that explains a project. GitHub shows it on the repo's front page.</div>
+            </div>
+            <div class="glossary-item" id="g-markdown">
+                <div class="glossary-term">Markdown (.md)</div>
+                <div class="glossary-def">A simple way to format plain text: # makes a heading and **this** makes bold. README files use it, and their names end in .md.</div>
+            </div>
+            <div class="glossary-item" id="g-branch">
+                <div class="glossary-term">Branch &amp; pull request</div>
+                <div class="glossary-def">A branch is a separate copy of a project for trying changes safely. A pull request asks to merge those changes back in, so someone can review them first.</div>
+            </div>
+            <div class="glossary-item" id="g-terminal">
+                <div class="glossary-term">Terminal</div>
+                <div class="glossary-def">A text window where you type commands instead of clicking. Many coding agents run there.</div>
+            </div>
+            <div class="glossary-item" id="g-agent">
+                <div class="glossary-term">Coding agent</div>
+                <div class="glossary-def">An AI tool that reads, writes, and tests the files of a whole project on a computer, not just in a chat. Most have age rules (often 18+), so students use one only when their teacher sets it up.</div>
             </div>
         </div>
 
@@ -3162,7 +3861,7 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
         <p style="text-align: center; margin-top: 1.5rem;">
             <a href="guide-map.html" class="footer-map-btn">
                 View as Journey Map &rarr;
-                <span class="footer-map-sub">visual roadmap &middot; 4 phases</span>
+                <span class="footer-map-sub">visual roadmap &middot; 5 phases</span>
             </a>
         </p>
 
@@ -3461,7 +4160,7 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
         window.addEventListener('hashchange', () => goToHash());
 
         // ===== SEARCH (offline: any word order, beginner synonyms, typo fixes, hand-picked best answers) =====
-        const SEARCH_SELECTOR = 'h2, h3, h4, p, li, td, summary, pre, blockquote, .glossary-term, .glossary-def';
+        const SEARCH_SELECTOR = 'h2, h3, h4, p, li, td, summary, pre, blockquote, .glossary-term, .glossary-def, .search-text';
         const TYPE_WEIGHT = { H2: 50, H3: 40, SUMMARY: 34, H4: 28, TD: 14, LI: 12, P: 12, BLOCKQUOTE: 12, PRE: 6 };
 
         // Words that never narrow anything down
@@ -3510,10 +4209,14 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
         const QUICK = [
             { id: 'how-it-works', cat: 'start', t: 'Start here: how it works', d: 'The whole process in 4 plain-English steps.', k: 'start begin new beginner first overview basics steps intro' },
             { id: 'the-super-prompt', cat: 'start', t: 'Copy the Super Prompt', d: 'Paste it into Gemini before you describe your app.', k: 'super prompt superprompt copy paste first message instructions' },
-            { id: 'choose-your-path', cat: 'start', t: 'Canvas or AI Studio? Pick a tool', d: 'Not sure? Start with Gemini Canvas.', k: 'canvas studio aistudio which tool difference choose pick path versus vs compare' },
+            { id: 'choose-your-path', cat: 'start', t: 'Canvas or AI Studio? Pick a tool', d: 'Students: Canvas. AI Studio is for adults (18+).', k: 'canvas studio aistudio which tool difference choose pick path versus vs compare' },
+            { id: 'account-tip', cat: 'start', t: 'Which Google account should I use?', d: 'Students: the one your teacher picks. Adults: a personal account.', k: 'account which google gmail personal school sign login email' },
+            { id: 'teacher-checks', cat: 'start', t: 'Students: check in with your teacher', d: 'Three check-ins: before you start, before you share, before new tools.', k: 'teacher permission ok allowed allow approve approval check checkin checkoff sign off student rules age' },
+            { id: 'studio-step-1', cat: 'start', t: 'Can I use Google AI Studio?', d: 'Only if you are 18 or older (Google’s rule).', k: 'ai studio aistudio age old 18 adult under student allowed' },
             { id: 'canvas-step-1', cat: 'start', t: 'Open Gemini Canvas', d: 'Step 1 on the Canvas path.', k: 'open canvas gemini where find turn on tools' },
-            { id: 'rescue-school-account', cat: 'fix', t: 'Gemini is off on my school account', d: 'Use a personal Google account in an incognito window.', k: 'school hidoe doe workspace education account blocked disabled off login sign incognito personal gmail admin' },
-            { id: 'rescue-usage-limit', cat: 'fix', t: 'Gemini stopped answering (usage limit)', d: 'Free limits refresh every 5 hours. Switch to AI Studio meanwhile.', k: 'limit quota paused stopped answering usage free tier hours wait' },
+            { id: 'canvas-step-3', cat: 'start', t: 'Test your app in Canvas', d: 'Try every button in the preview, then ask for one fix at a time.', k: 'test testing try preview check buttons' },
+            { id: 'rescue-school-account', cat: 'fix', t: 'Gemini is off on my school account', d: 'Students: tell your teacher. Adults: use a personal account.', k: 'school hidoe doe workspace education account blocked disabled off login sign incognito personal gmail admin' },
+            { id: 'rescue-usage-limit', cat: 'fix', t: 'Gemini stopped answering (usage limit)', d: 'Free limits refresh every 5 hours. Pair up or plan your next change meanwhile.', k: 'limit quota paused stopped answering usage free tier hours wait' },
             { id: 'fix-buttons-dead', cat: 'fix', t: "Buttons don't do anything", d: 'Check you copied all the code, then read the console.', k: 'button buttons click clicking nothing happens doesnt work not working broken dead error console bug' },
             { id: 'fix-blank-offline', cat: 'fix', t: 'App looks plain or blank without internet', d: 'A prompt that makes it work offline.', k: 'plain ugly blank offline internet wifi styling style fonts icons tailwind react white screen' },
             { id: 'fix-sites-blank', cat: 'fix', t: 'Google Sites shows a blank app', d: 'Try one-click Export → Google Sites.', k: 'sites google blank empty white embed nothing shows screen' },
@@ -3529,18 +4232,25 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             { id: 'tpl-change-look', cat: 'learn', t: 'Change the colors or look', d: 'A copy-ready prompt for restyling.', k: 'look color colour style design theme dark mode font pretty' },
             { id: 'canvas-step-5', cat: 'share', t: 'Save or download my app (Canvas)', d: 'Download, export, or copy the code out of Canvas.', k: 'save download export keep file copy laptop canvas' },
             { id: 'studio-step-4', cat: 'share', t: 'Download from AI Studio', d: 'Download ZIP, see versions, or sync to GitHub.', k: 'download zip export save github sync studio versions' },
+            { id: 'share-checklist', cat: 'share', t: 'Ready to share? 5-point checklist', d: 'Works on phone, nothing private, no keys, you can explain it, teacher OK.', k: 'checklist ready share publish safe safety check before private names' },
             { id: 'share-google-sites', cat: 'share', t: 'Share a link with Google Sites', d: 'Easiest: Export → Google Sites, then Publish.', k: 'share publish online link website url post sites put web anyone' },
             { id: 'share-classroom', cat: 'share', t: 'Share to Google Classroom', d: 'Share → Share to Classroom from Gemini Canvas.', k: 'classroom share students assign teacher school' },
             { id: 'share-github-pages', cat: 'share', t: 'Publish on GitHub Pages', d: 'Free hosting with your own github.io link.', k: 'github pages publish host repo repository' },
             { id: 'understand-your-code', cat: 'learn', t: 'Understand the code Gemini wrote', d: 'Quick moves and 3 prompts that explain your app.', k: 'understand explain learn code how does work read tour tutor' },
             { id: 'ai-workshop-coach', cat: 'learn', t: 'Get a patient AI coach', d: 'One prompt that walks you through the whole workshop.', k: 'coach tutor help guide walk self paced companion teacher prep' },
-            { id: 'glossary', cat: 'learn', t: 'What does this word mean?', d: 'HTML, CSS, deploy, repository and more in plain English.', k: 'glossary word mean meaning definition term vocabulary html css javascript deploy repository repo commit localhost' },
-            { id: 'account-tip', cat: 'learn', t: 'Keep student info private', d: 'Never put real student names or private info in prompts.', k: 'privacy private pii student names safe safety personal information data' },
+            { id: 'glossary', cat: 'learn', t: 'What does this word mean?', d: 'Tap any dotted word, or browse 40+ terms in plain English.', k: 'glossary word words mean meaning define definition term terms vocabulary jargon html css javascript deploy repository repo commit localhost' },
+            { id: 'share-checklist', cat: 'learn', t: 'Keep student info private', d: 'Never put real names or private info in prompts or apps.', k: 'privacy private pii student names safe safety personal information data' },
             { id: 'rescue-phone', cat: 'learn', t: 'Building on a phone', d: 'Build and test on your phone; finish on a laptop.', k: 'phone mobile iphone android tablet ipad' },
-            { id: 'level-up', cat: 'code', t: 'Using GitHub or a coding agent', d: 'Fast lanes for GitHub, VS Code, and terminal agents.', k: 'github agent agents claude codex cursor terminal advanced level vscode' },
+            { id: 'level-up', cat: 'level', t: 'Finished early? Try a challenge', d: 'Four tiers: polish, prove it works, GitHub (13+), coding agents.', k: 'challenge challenges harder hard advanced done finished early next more extra level up upgrade expert' },
+            { id: 'ch-phone', cat: 'level', t: 'Make it work great on a phone', d: 'One prompt for a phone-friendly layout, plus how to check it.', k: 'phone mobile responsive small screen layout iphone android sideways scroll' },
+            { id: 'ch-access', cat: 'level', t: 'Make it usable by everyone', d: 'Keyboard, screen reader, and contrast fixes in one prompt.', k: 'accessible accessibility a11y screen reader keyboard contrast blind disability' },
+            { id: 'ch-self-test', cat: 'level', t: 'Make my app test itself', d: 'A Run tests button that shows PASS or FAIL for each feature.', k: 'test tests testing automated automatic check checks pass fail qa' },
+            { id: 'ch-save', cat: 'level', t: 'Save data and make backups', d: 'Remember everything after closing, plus Export and Import backup.', k: 'save saving remember data backup back export import json csv localstorage lose lost disappear disappeared gone' },
+            { id: 'tier-builder', cat: 'level', t: 'GitHub challenges (13+, teacher OK)', d: 'Your own github.io site, a README, a real code editor, split files.', k: 'readme markdown github dev editor split files install home screen builder' },
+            { id: 'tier-agents', cat: 'code', t: 'Use a coding agent', d: 'Usually 18+ and teacher-led: agent-guide.md and a kickoff prompt.', k: 'agent agents coding claude codex cursor gemini cli terminal vscode' },
             { id: 'films', cat: 'film', t: 'Watch the 1-minute films', d: 'Why make things, and how the workshop works.', k: 'video film watch minute promo why trailer' }
         ];
-        const POPULAR = ['how-it-works', 'fix-buttons-dead', 'rescue-school-account', 'share-google-sites', 'app-ideas', 'canvas-step-5', 'fix-start-over'];
+        const POPULAR = ['how-it-works', 'fix-buttons-dead', 'rescue-school-account', 'share-google-sites', 'app-ideas', 'canvas-step-5', 'fix-start-over', 'level-up'];
         const QUICK_ICONS = {
             start: '<path d="M5 12h14M13 6l6 6-6 6"/>',
             fix: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
@@ -3548,6 +4258,7 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             idea: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
             learn: '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
             code: '<path d="M4 17l6-6-6-6M12 19h8"/>',
+            level: '<path d="M5 21V4"/><path d="M5 4h13l-3 4.5 3 4.5H5"/>',
             film: '<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>'
         };
 
@@ -3567,6 +4278,8 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             const words = (q.k + ' ' + q.t).toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !STOP_WORDS.has(w));
             q.rawWords = words;
             q.words = [...new Set(words.map(stem))];
+            // A word in the title counts a little more than a keyword, so "save" finds "Save or download" first
+            q.titleWords = new Set(q.t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(stem));
             q.kwText = ' ' + (q.k + ' ' + q.t).toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
         });
         const QUICK_BY_ID = {};
@@ -3736,7 +4449,7 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
                         if (w === t) best = 1;
                         else if (best < 0.75 && ((t.length >= 3 && w.startsWith(t)) || (w.length >= 4 && t.startsWith(w)))) best = 0.75;
                     });
-                    if (best) { score += best; hits++; }
+                    if (best) { score += best + (best === 1 && q.titleWords.has(t) ? 0.25 : 0); hits++; }
                 });
                 for (let j = 0; j + 1 < tokens.length; j++) {
                     if (q.kwText.includes(' ' + tokens[j] + ' ' + tokens[j + 1] + ' ')) score += 1.5;
@@ -4011,29 +4724,126 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             }
             // Escape
             if (e.key === 'Escape') {
-                if (!searchModal.classList.contains('modal-hidden')) closeSearch();
+                if (termPop && termPop.isOpen()) termPop.hide();
+                else if (!searchModal.classList.contains('modal-hidden')) closeSearch();
                 else if (!shortcutsModal.classList.contains('modal-hidden')) shortcutsModal.classList.add('modal-hidden');
                 else if (window.innerWidth <= 900 && !document.body.classList.contains('toc-hidden')) closeTOC();
             }
         });
 
-        // ===== VOCAB TOOLTIPS (tap for mobile) =====
-        function attachVocabTaps() {
-            document.querySelectorAll('.vocab').forEach(el => {
+        // ===== WORD DEFINITIONS =====
+        // A dotted word (.vocab[data-g]) shows its glossary entry in one shared popover:
+        // hover or focus to peek, click/tap/Enter to keep it open, Esc or a tap elsewhere to close.
+        // data-g can list several glossary ids; data-term marks a plain word standing in for a developer word.
+        let termPop = null;
+
+        function initTermPopovers() {
+            const words = document.querySelectorAll('.vocab[data-g]');
+            if (!words.length) return null;
+            const pop = document.createElement('div');
+            pop.id = 'term-pop';
+            pop.className = 'term-pop';
+            pop.setAttribute('role', 'tooltip');
+            pop.hidden = true;
+            document.body.appendChild(pop);
+            const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            let current = null;
+            let pinned = false;
+
+            function fill(el) {
+                pop.textContent = '';
+                if (el.dataset.term) {
+                    const eyebrow = document.createElement('span');
+                    eyebrow.className = 'term-pop-eyebrow';
+                    eyebrow.textContent = 'Developer word';
+                    pop.appendChild(eyebrow);
+                }
+                el.dataset.g.split(/\s+/).forEach(id => {
+                    const item = document.getElementById(id);
+                    if (!item) return;
+                    const row = document.createElement('div');
+                    row.className = 'term-pop-row';
+                    const term = document.createElement('strong');
+                    term.textContent = item.querySelector('.glossary-term')?.textContent || '';
+                    const def = document.createElement('span');
+                    def.textContent = item.querySelector('.glossary-def')?.textContent || '';
+                    row.append(term, def);
+                    pop.appendChild(row);
+                });
+            }
+
+            function place() {
+                if (!current) return;
+                const r = current.getClientRects()[0] || current.getBoundingClientRect();
+                if (r.bottom < 0 || r.top > window.innerHeight) { hide(); return; }
+                const pw = pop.offsetWidth;
+                const ph = pop.offsetHeight;
+                const vw = document.documentElement.clientWidth;
+                const left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8));
+                let top = r.top - ph - 10;
+                const below = top < 8;
+                if (below) top = r.bottom + 10;
+                pop.style.left = left + 'px';
+                pop.style.top = top + 'px';
+                pop.style.setProperty('--arrow-x', Math.max(14, Math.min(r.left + r.width / 2 - left, pw - 14)) + 'px');
+                pop.classList.toggle('below', below);
+            }
+
+            function show(el, pin) {
+                if (current && current !== el) {
+                    current.setAttribute('aria-expanded', 'false');
+                    current.removeAttribute('aria-describedby');
+                }
+                current = el;
+                pinned = pin;
+                fill(el);
+                pop.hidden = false;
+                el.setAttribute('aria-expanded', 'true');
+                el.setAttribute('aria-describedby', 'term-pop');
+                place();
+            }
+
+            function hide() {
+                if (!current) return;
+                current.setAttribute('aria-expanded', 'false');
+                current.removeAttribute('aria-describedby');
+                current = null;
+                pinned = false;
+                pop.hidden = true;
+            }
+
+            function toggle(el) {
+                if (current === el && pinned) hide();
+                else show(el, true);
+            }
+
+            words.forEach(el => {
+                el.tabIndex = 0;
+                el.setAttribute('role', 'button');
+                el.setAttribute('aria-expanded', 'false');
                 el.addEventListener('click', e => {
                     e.preventDefault();
-                    document.querySelectorAll('.vocab.tapped').forEach(v => {
-                        if (v !== el) v.classList.remove('tapped');
-                    });
-                    el.classList.toggle('tapped');
+                    e.stopPropagation();
+                    toggle(el);
                 });
-            });
-            // Close on tap elsewhere
-            document.addEventListener('click', e => {
-                if (!e.target.closest('.vocab')) {
-                    document.querySelectorAll('.vocab.tapped').forEach(v => v.classList.remove('tapped'));
+                el.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggle(el);
+                    }
+                });
+                el.addEventListener('focus', () => { if (current !== el) show(el, false); });
+                el.addEventListener('blur', () => { if (current === el) hide(); });
+                if (canHover) {
+                    el.addEventListener('mouseenter', () => { if (!pinned) show(el, false); });
+                    el.addEventListener('mouseleave', () => { if (current === el && !pinned) hide(); });
                 }
             });
+
+            document.addEventListener('click', e => { if (current && !e.target.closest('.vocab')) hide(); });
+            window.addEventListener('scroll', place, { passive: true });
+            window.addEventListener('resize', place);
+            return { hide, isOpen: () => !!current };
         }
 
         // ===== THEME SWITCHER =====
@@ -4086,13 +4896,69 @@ Introduce yourself briefly (2-3 sentences), then ask what they'd like to build t
             });
         }
 
+        // ===== STUDENT CHECK-OFFS (saved on this device only) =====
+        function initCheckoffs() {
+            const KEY = 'codeaithon-checks';
+            let state = {};
+            try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+            const boxes = document.querySelectorAll('input[data-check]');
+
+            function paint() {
+                boxes.forEach(box => {
+                    const holder = box.closest('.checkin') || box.closest('label');
+                    if (holder) holder.classList.toggle('done', box.checked);
+                    const label = holder && holder.querySelector('.checkin-state');
+                    if (label) label.textContent = box.checked ? 'Teacher OK ✓' : 'Not yet';
+                    const challenge = box.closest('details.challenge');
+                    if (challenge) challenge.classList.toggle('done', box.checked);
+                });
+                document.querySelectorAll('.share-checklist').forEach(list => {
+                    const all = list.querySelectorAll('input[data-check]');
+                    const done = [...all].filter(b => b.checked).length;
+                    const count = list.querySelector('.checklist-count');
+                    if (count) count.textContent = done + ' of ' + all.length;
+                    list.classList.toggle('all-done', done === all.length);
+                });
+                document.querySelectorAll('.tier-body[data-tier]').forEach(body => {
+                    const all = body.querySelectorAll('input[data-check]');
+                    const done = [...all].filter(b => b.checked).length;
+                    document.querySelectorAll('[data-tier-count="' + body.dataset.tier + '"]').forEach(count => {
+                        count.textContent = done + ' of ' + all.length + ' done';
+                        count.classList.toggle('all', all.length > 0 && done === all.length);
+                    });
+                });
+            }
+
+            boxes.forEach(box => {
+                box.checked = !!state[box.dataset.check];
+                box.addEventListener('change', () => {
+                    state[box.dataset.check] = box.checked;
+                    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+                    paint();
+                });
+            });
+            // Shared computers: one button clears every tick on this device
+            document.querySelectorAll('.clear-ticks').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.preventDefault();
+                    if (!confirm('Clear every tick on this device? (Check-ins, share checklist, and challenges.)')) return;
+                    state = {};
+                    try { localStorage.removeItem(KEY); } catch (err) {}
+                    boxes.forEach(box => { box.checked = false; });
+                    paint();
+                });
+            });
+            paint();
+        }
+
         // ===== INIT =====
         function init() {
             initThemeSwitcher();
             initFilmToggles();
+            initCheckoffs();
             generateTOC();
             attachCopyButtons();
-            attachVocabTaps();
+            termPop = initTermPopovers();
             updateProgress();
             updateBackToTop();
 

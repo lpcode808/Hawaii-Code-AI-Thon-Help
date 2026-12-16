@@ -1,4 +1,4 @@
-# Hawaii Code AI-Thon Help
+# Hawaiʻi Code AI-Thon Help
 
 **Build your first web app with AI — no coding experience needed.**
 
@@ -7,7 +7,7 @@
 
 ---
 
-**Audience**: Middle & high school students, teachers, and Hawaii DOE (HIDOE) educators — zero coding background needed
+**Audience**: Middle & high school students, teachers, and Hawaiʻi DOE (HIDOE) educators — zero coding background needed
 **Tool**: Google Gemini (free, no API key, no install)
 **Output**: A working web app, shared via Google Sites, Google Classroom, or GitHub Pages
 **When**: Coming February 2027, a week-long build around a theme (not final yet). The agenda below is written as a half-day session.
@@ -67,8 +67,17 @@ The process: **Research → Generate → Tweak → Deploy**
 ## Facilitator Setup
 
 ### Accounts Participants Need
-- **Google account** — a **personal** Gmail gives the fewest surprises. School / Hawaii DOE (Workspace for Education) accounts can now share Canvas creations to Google Classroom and export to Google Sites (where admin-enabled), but public Canvas links and AI Studio may still be restricted. Remind participants never to enter real student names or private data.
-- **GitHub account** — optional, only needed for GitHub Pages deployment
+- **Google account** — students use the account you choose, usually their school account once your Google admin turns the Gemini app on (Google offers it to Workspace for Education users of all ages, with a separate under-18 experience). Teachers and adult participants: a **personal** Gmail gives the fewest surprises. School / Hawaiʻi DOE accounts can share Canvas creations to Google Classroom and export to Google Sites (where admin-enabled), but public Canvas links may be blocked. Remind participants never to enter real student names or private data.
+- **Google AI Studio is 18+** (Gemini API terms). Students use Gemini Canvas; AI Studio is a backup for adults only.
+- **GitHub account** — optional, only needed for GitHub Pages deployment. GitHub requires users to be 13 or older, and a GitHub Pages site is public.
+
+### Teacher Check-Ins (Students)
+The guide asks students to check in with you three times, with boxes they tick on their own device (`gemini-guide.html#teacher-checks`):
+1. **Before you start:** which Google account to use, and what not to type (no real names or private info).
+2. **Before you share:** they show you the app and the five-point ready-to-share checklist (`#share-checklist`): works on laptop and phone, nothing private, no passwords or API keys, they can explain one part, your OK and where it can go (class, Classroom, or a public link).
+3. **Before any new account or tool:** GitHub (13+), AI Studio (18+), coding agents (most are 18+ or need a parent's permission under 18), or installing software. The Level Up challenges in tiers 3–4 start with this check.
+
+Ticks are saved in that browser on that device only. On shared computers, students can wipe them with **Shared computer? Clear all ticks** (under the check-ins and in Level Up).
 
 ### Before the Event
 
@@ -83,6 +92,8 @@ The process: **Research → Generate → Tweak → Deploy**
    - **Answer questions with a link.** Every step, fix and share option has its own address that opens it directly, already expanded:
      - `gemini-guide.html#fix-buttons-dead`, `#fix-sites-blank`, `#fix-blank-offline`, `#fix-start-over`, `#rescue-school-account`, `#rescue-usage-limit`
      - `#canvas-step-1` … `#canvas-step-5`, `#studio-step-1` … `#studio-step-5`, `#share-google-sites`, `#share-classroom`, `#share-github-pages`
+     - `#level-up` for anyone who finishes early; each challenge has its own address too (`#ch-phone`, `#ch-self-test`, `#ch-save`, `#tier-builder` …)
+     - `#teacher-checks`, `#share-checklist`, and `#glossary` (or any single word, like `#g-context-rot`)
      - `gemini-guide.html?q=download` opens the search with that word already typed in
      - `gemini-guide.html?path=studio` shows the AI Studio steps instead of Canvas
 
@@ -105,8 +116,8 @@ The process: **Research → Generate → Tweak → Deploy**
 
 **If Gemini is down or WiFi is unavailable:**
 - Have the super prompt pre-loaded in a shared Google Doc so participants can copy it without opening the guide
-- If Canvas hits a usage limit, switch participants to **Google AI Studio Build mode** (`aistudio.google.com/build`)
-- As a last resort: use **ChatGPT (`chatgpt.com`)** or **Claude (`claude.ai`)** — the super prompt works in any AI chat, just paste it the same way
+- If Canvas hits a usage limit, adult participants (18+) can switch to **Google AI Studio Build mode** (`aistudio.google.com/build`); students pair up with a neighbor until the limit resets
+- As a last resort: use **ChatGPT (`chatgpt.com`)** or **Claude (`claude.ai`)** — the super prompt works in any AI chat, just paste it the same way. Check age rules first: Claude is 18+, and ChatGPT is 13+ with a parent's permission under 18
 
 **If school/HIDOE accounts restrict sharing:**
 - Try **Export → Google Sites** or **Share → Share to Classroom** inside Gemini Canvas first
@@ -189,6 +200,16 @@ Key rules to share:
 3. **"Help Me Fix or Change This"** — patient tutor that explains, not just fixes
 
 **For teachers:** Prompt 2's "safe experiments" work well as a group activity — everyone changes one color and one number, then shares what happened.
+
+### Early Finishers (Level Up Challenges)
+
+`gemini-guide.html#level-up` is a four-tier ladder. Each challenge is one prompt plus a **Check** the student shows you before ticking it off:
+1. **Polish** (in Gemini): phone-perfect, usable by everyone (keyboard, screen reader, contrast), hard to break, make it yours
+2. **Prove it & power up** (in Gemini): test with two real people, a self-testing "Run tests" button, save + backup/restore, a chart
+3. **Builder** (13+, your OK): GitHub Pages, a README, editing in github.dev, share links, splitting into files, installing on a phone
+4. **Coding agents** (usually 18+, teacher-led): `agent-guide.md`, which now asks whether the work is for a class and holds publishing until the teacher OKs it
+
+Tiers 1–2 need no new accounts, so they work for every student in the room.
 
 ### Saving the File (AI Studio path — biggest friction point)
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Interactive journey map for the Hawaii Code AI-Thon workshop — visual overview of all workshop sections and flow.">
-<meta property="og:title" content="Workshop Journey Map — Hawaii Code AI-Thon">
+<meta name="description" content="Interactive journey map for the Hawaiʻi Code AI-Thon workshop — visual overview of all workshop sections and flow.">
+<meta property="og:title" content="Workshop Journey Map — Hawaiʻi Code AI-Thon">
 <meta property="og:description" content="Visual map of the AI vibe-coding workshop flow. Click any card to jump to that section.">
-<title>Journey Map — Hawaii Code AI-Thon</title>
+<title>Journey Map — Hawaiʻi Code AI-Thon</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -231,7 +231,7 @@
     letter-spacing: 0.05em;
   }
   .tag.rec { background: rgba(52,168,83,0.12); color: #34a853; }
-  .tag.flex { background: rgba(66,133,244,0.12); color: #4285f4; }
+  .tag.flex { background: rgba(66,133,244,0.12); color: #6a9ef6; }
   .tag.opt { background: rgba(255,255,255,0.05); color: #8888a0; }
 
   /* Accent colors */
@@ -354,10 +354,10 @@
 
   .support-row {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 12px;
     width: 100%;
-    max-width: 720px;
+    max-width: 760px;
   }
   .support-row a.node { min-width: 0; }
 
@@ -430,7 +430,7 @@
 <div class="header">
   <h1>Workshop Journey Map</h1>
   <p class="tagline">Build a web app by describing it to AI &mdash; no coding needed</p>
-  <p class="sub">Hawaii Code AI-Thon &middot; Click any card to jump to that section</p>
+  <p class="sub">Hawaiʻi Code AI-Thon &middot; Click any card to jump to that section</p>
 
   <div class="orient-banner" id="orient-banner">
     <button class="dismiss" onclick="this.parentElement.style.opacity='0';setTimeout(()=>this.parentElement.style.display='none',400)" aria-label="Dismiss">&times;</button>
@@ -446,7 +446,7 @@
   <div class="step">
     <a class="node blue start-pulse" href="gemini-guide.html">
       <h3>Start Here</h3>
-      <p>Build your first web app with AI &mdash; no coding experience needed. All you need is a laptop and a personal Google account.</p>
+      <p>Build your first web app with AI &mdash; no coding experience needed. All you need is a laptop and a Google account (students: the one your teacher picks).</p>
       <span class="time">~2 hours total</span>
     </a>
   </div>
@@ -499,9 +499,9 @@
     <div class="fork-or">OR</div>
     <a class="node green" href="gemini-guide.html?path=studio#choose-your-path">
       <h3>AI Studio</h3>
-      <p>Build mode live preview + ZIP/GitHub export, generous free tier, or grab a single offline HTML file.</p>
+      <p>Build mode live preview + ZIP/GitHub export, generous free tier, or grab a single offline HTML file. For adults: Google requires users to be 18+.</p>
       <span class="time">aistudio.google.com/build</span>
-      <span class="tag flex">More control</span>
+      <span class="tag flex">18+ only</span>
     </a>
   </div>
 
@@ -591,6 +591,19 @@
     </a>
   </div>
 
+  <div class="connector short"></div>
+
+  <!-- ========== PHASE 05: GO FURTHER ========== -->
+  <div class="phase-label"><span>05 &mdash; Go Further</span></div>
+
+  <div class="step">
+    <a class="node purple" href="gemini-guide.html#level-up">
+      <h3>Level Up: Challenges</h3>
+      <p>Four tiers: polish it, prove it works, build on GitHub (13+, teacher OK), and coding agents (usually 18+, teacher-led).</p>
+      <span class="time">When your app works</span>
+    </a>
+  </div>
+
   <!-- ========== HELP & REFERENCE ========== -->
   <div class="support-divider"><span>Help &amp; Reference</span></div>
 
@@ -607,13 +620,8 @@
     </a>
     <a class="node teal support" href="gemini-guide.html#glossary">
       <h3>Glossary</h3>
-      <p>10 real developer terms you&rsquo;ve already been using: HTML, CSS, JS, deploy, iterate, and more.</p>
-      <span class="time">10 terms</span>
-    </a>
-    <a class="node purple support" href="gemini-guide.html#level-up">
-      <h3>Level Up &amp; Agent Track</h3>
-      <p>GitHub browser IDE (<code>.</code> key), JSON/URL state, API-key safety, and <code>agent-guide.md</code> for coding agents.</p>
-      <span class="time">Optional fast lane</span>
+      <p>Every word in plain English: HTML, deploy, repo, context rot, and more. Tap any dotted word in the guide to see it.</p>
+      <span class="time">40+ terms</span>
     </a>
   </div>
 
