@@ -14,7 +14,7 @@ Google Sites gives you a clean live URL with zero extra accounts.
 2. Your app opens directly in a new Google Sites draft — already embedded and interactive
 3. Click **Publish** (top right) → choose a URL slug (e.g., `sites.google.com/view/my-habit-tracker`) → **Publish**
 
-> **School / Hawaii DOE (Google Classroom):** In Gemini Canvas, you can also click **Share → Share to Classroom** to attach your app directly to a Classroom post or assignment (where enabled by your admin).
+> **School / Hawaiʻi DOE (Google Classroom):** In Gemini Canvas, you can also click **Share → Share to Classroom** to attach your app directly to a Classroom post or assignment (where enabled by your admin).
 
 ### Manual Embed (AI Studio or Local `index.html` Files)
 

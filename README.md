@@ -1,4 +1,4 @@
-# Hawaii Code AI-Thon Help
+# Hawaiʻi Code AI-Thon Help
 
 **Build your first web app with AI — no coding experience needed.**
 
@@ -7,7 +7,7 @@
 
 ---
 
-**Audience**: Middle & high school students, teachers, and Hawaii DOE (HIDOE) educators — zero coding background needed
+**Audience**: Middle & high school students, teachers, and Hawaiʻi DOE (HIDOE) educators — zero coding background needed
 **Tool**: Google Gemini (free, no API key, no install)
 **Output**: A working web app, shared via Google Sites, Google Classroom, or GitHub Pages
 **When**: Coming February 2027, a week-long build around a theme (not final yet). The agenda below is written as a half-day session.
@@ -67,7 +67,7 @@ The process: **Research → Generate → Tweak → Deploy**
 ## Facilitator Setup
 
 ### Accounts Participants Need
-- **Google account** — students use the account you choose, usually their school account once your Google admin turns the Gemini app on (Google offers it to Workspace for Education users of all ages, with a separate under-18 experience). Teachers and adult participants: a **personal** Gmail gives the fewest surprises. School / Hawaii DOE accounts can share Canvas creations to Google Classroom and export to Google Sites (where admin-enabled), but public Canvas links may be blocked. Remind participants never to enter real student names or private data.
+- **Google account** — students use the account you choose, usually their school account once your Google admin turns the Gemini app on (Google offers it to Workspace for Education users of all ages, with a separate under-18 experience). Teachers and adult participants: a **personal** Gmail gives the fewest surprises. School / Hawaiʻi DOE accounts can share Canvas creations to Google Classroom and export to Google Sites (where admin-enabled), but public Canvas links may be blocked. Remind participants never to enter real student names or private data.
 - **Google AI Studio is 18+** (Gemini API terms). Students use Gemini Canvas; AI Studio is a backup for adults only.
 - **GitHub account** — optional, only needed for GitHub Pages deployment. GitHub requires users to be 13 or older, and a GitHub Pages site is public.
 
